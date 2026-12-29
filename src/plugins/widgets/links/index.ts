@@ -5,7 +5,7 @@ import LinksSettings from "./LinksSettings";
 const config: Config = {
   key: "widget/links",
   name: "Quick Links",
-  description: "I heard you like bookmarks.",
+  description: "Add, arrange and customize website shortcuts.",
   dashboardComponent: Links,
   settingsComponent: LinksSettings,
 };

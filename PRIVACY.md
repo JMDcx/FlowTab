@@ -1,6 +1,6 @@
 # Privacy Policy
 
-Last updated: March 15, 2026
+Last updated: December 30, 2026
 
 ## Overview
 
@@ -32,6 +32,15 @@ Some optional features may send user-initiated requests to third-party services 
 - weather or other widget-related requests sent to the relevant third-party service if the widget is enabled
 
 These requests are only used to provide the requested feature.
+
+### Shortcut icons
+
+Built-in icons, uploaded images and text icons are displayed locally.
+For other sites, automatic icon selection can request an icon over HTTPS from the site's host, then try Google's favicon service and DuckDuckGo if needed.
+Opening More in the icon editor can request previews from all of these sources. Choosing a remote icon loads it from that source when the shortcut is displayed.
+
+These requests use the hostname only. FlowTab omits the saved link's path, query and fragment and sends no referrer.
+It skips remote lookups for IP addresses, single-label hosts, hosts with non-default ports and domains with unrecognized top-level domains.
 
 ## Import and Export
 

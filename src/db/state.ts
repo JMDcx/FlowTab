@@ -1,5 +1,6 @@
 import { DB, Storage } from "../lib";
 import { defaultLocale } from "../locales";
+import { defaultData as defaultLinks } from "../plugins/widgets/links/types";
 
 /**
  * Database state
@@ -82,6 +83,7 @@ const initData: State = {
       position: "middleCentre",
     },
   },
+  "data/default-links": defaultLinks,
   "widget/default-links": {
     id: "default-links",
     key: "widget/links",

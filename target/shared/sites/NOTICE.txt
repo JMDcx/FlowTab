@@ -1,0 +1,40 @@
+FlowTab includes selected SVG marks from the following libraries.
+Colours and view boxes are adapted for use as site shortcuts.
+Brand names and marks belong to their respective owners.
+
+SVG Logos by Gil Barbara (CC0 1.0)
+https://github.com/gilbarbara/logos
+@iconify-json/logos 1.2.21
+google, gemini, drive, gmail, notion, onedrive, bing, calendar, photos, maps, keep, meet, teams, dropbox, slack, stackoverflow, mdn, gitlab, docker, vercel, npm, cloudflare, figma, instagram, telegram, duckduckgo, linkedin, whatsapp, spotify, netflix, discord, zoom, reddit, pinterest, facebook, medium, aistudio, hackernews, youtube, tiktok, airbnb, paypal, chrome, microsoft, python
+
+Simple Icons (CC0 1.0)
+https://github.com/simple-icons/simple-icons
+@iconify-json/simple-icons 1.2.108
+csdn, kuaishou, meituan, xiaomi, x, github, outlook, qq, translate, zhihu, bilibili, scholar, docs, sheets, onedoc, trello, protonmail, wikipedia, baidu, weibo, wechat, rednote, douban, taobao, amazon, netease, unsplash, dribbble, canva, behance, leetcode, arxiv, semanticscholar, overleaf, kaggle, colab, coursera, gitee, juejin, dev, quora, twitch, youtubeMusic, news, bbc, imdb, soundcloud, githubcopilot, vimeo, deepl, zotero, pubmed, researchgate, v2ex, codepen, pypi, ebay, steam, alipay, apple, icloud, yahoo, wordpress
+
+Lobe Icons (MIT)
+https://github.com/lobehub/lobe-icons
+@lobehub/icons-static-svg 1.107.0
+civitai, alibabacloud, tencentcloud, siliconcloud, baiducloud, openai, claude, deepseek, kimi, qwen, grok, perplexity, copilot, doubao, huggingface, ollama, notebooklm, midjourney, coze, cursor, yuanbao
+
+MIT License
+
+Copyright (c) 2023 LobeHub
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

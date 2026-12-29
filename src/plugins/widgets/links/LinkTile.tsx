@@ -1,134 +1,93 @@
 import React from "react";
 import { Icon } from "../../../views/shared";
-import { Link } from "./types";
-
-const getDomain = (url: string): string | null => {
-  try {
-    return new URL(url).hostname;
-  } catch {
-    return null;
-  }
-};
-
-const getDisplayName = (link: Link): string => {
-  if (link.name?.trim()) return link.name.trim();
-  return getDomain(link.url) ?? link.url;
-};
+import { displayName, parseAddress } from "./catalog";
+import SiteIcon from "./SiteIcon";
+import type { Link } from "./types";
+import { useLabels } from "./useLabels";
 
 type Props = {
-  isAddTile?: boolean;
-  isManageMode: boolean;
-  link?: Link;
-  onAdd?: () => void;
-  onDelete?: () => void;
-  onEdit?: () => void;
-  onEnterManageMode: (event: React.MouseEvent) => void;
+  link: Link;
+  radius: number;
+  managing: boolean;
   openInNewTab: boolean;
+  onManage: () => void;
+  onEdit: () => void;
+  onDelete: () => void;
 };
 
 const LinkTile: React.FC<Props> = ({
-  isAddTile = false,
-  isManageMode,
   link,
-  onAdd,
-  onDelete,
-  onEdit,
-  onEnterManageMode,
+  radius,
+  managing,
   openInNewTab,
+  onManage,
+  onEdit,
+  onDelete,
 }) => {
-  const [faviconFailed, setFaviconFailed] = React.useState(false);
-
-  React.useEffect(() => {
-    setFaviconFailed(false);
-  }, [link?.url]);
-
-  if (isAddTile) {
-    return (
-      <div className="LinkTile LinkTile--add">
-        <button className="LinkTile-hit" onClick={onAdd} type="button">
-          <span className="LinkTile-circle">
-            <Icon name="plus" size={30} />
+  const t = useLabels();
+  const name = displayName(link);
+  const content = (
+    <>
+      <span className="LinkTile-circle">
+        <SiteIcon link={link} radius={radius} />
+        {managing && (
+          <span
+            className="LinkTile-pencil"
+            style={{ borderRadius: radius + "%" }}
+          >
+            <Icon name="edit-3" />
           </span>
-        </button>
-        <span className="LinkTile-label">Add</span>
-      </div>
-    );
-  }
-
-  if (!link) return null;
-
-  const domain = getDomain(link.url);
-  const label = getDisplayName(link);
-  const fallbackLabel = (label[0] ?? "?").toUpperCase();
-
-  const circle = (
-    <span className="LinkTile-circle">
-      {link.customIcon ? (
-        <span
-          className="LinkTile-customIcon"
-          style={{
-            backgroundImage: `url(${link.customIcon})`,
-            backgroundPosition: `${link.iconPositionX ?? 50}% ${
-              link.iconPositionY ?? 50
-            }%`,
-          }}
-        />
-      ) : !faviconFailed && domain ? (
-        <img
-          alt={label}
-          onError={() => setFaviconFailed(true)}
-          src={`https://icons.duckduckgo.com/ip3/${domain}.ico`}
-        />
-      ) : (
-        <span className="LinkTile-fallback">{fallbackLabel}</span>
-      )}
-    </span>
+        )}
+      </span>
+      <span className="LinkTile-label">{name}</span>
+    </>
   );
 
-  if (isManageMode) {
+  if (managing)
     return (
-      <div className="LinkTile LinkTile--manage" title={label}>
+      <>
+        <button
+          className="LinkTile"
+          type="button"
+          aria-label={t("编辑 ", "Edit ") + name}
+          title={name}
+          onClick={onEdit}
+          onContextMenu={(e) => e.preventDefault()}
+        >
+          {content}
+        </button>
         <button
           className="LinkTile-delete"
-          onClick={(event) => {
-            event.preventDefault();
-            event.stopPropagation();
-            onDelete?.();
-          }}
           type="button"
+          aria-label={t("删除 ", "Remove ") + name}
+          onClick={onDelete}
         >
-          <Icon name="x" size={16} />
+          <Icon name="x" />
         </button>
-        <button
-          className="LinkTile-edit"
-          onClick={(event) => {
-            event.preventDefault();
-            event.stopPropagation();
-            onEdit?.();
-          }}
-          type="button"
-        >
-          <Icon name="edit-3" size={20} />
-        </button>
-        <button className="LinkTile-hit" onContextMenu={onEnterManageMode} type="button">
-          {circle}
-        </button>
-        <span className="LinkTile-label">{label}</span>
-      </div>
+      </>
     );
-  }
 
   return (
     <a
       className="LinkTile"
-      href={link.url}
-      onContextMenu={onEnterManageMode}
-      rel="noopener noreferrer"
+      href={parseAddress(link.url)?.href}
+      draggable={false}
       target={openInNewTab ? "_blank" : "_self"}
-      title={label}
+      rel="noopener noreferrer"
+      title={name}
+      aria-label={name}
+      onContextMenu={(event) => {
+        event.preventDefault();
+        onManage();
+      }}
+      onKeyDown={(event) => {
+        if (event.key === "F2") {
+          event.preventDefault();
+          onManage();
+        }
+      }}
     >
-      <span className="LinkTile-hit">{circle}</span>
-      <span className="LinkTile-label">{label}</span>
+      {content}
     </a>
   );
 };

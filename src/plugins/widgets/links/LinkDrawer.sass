@@ -1,0 +1,506 @@
+.LinkDrawer
+    position: fixed
+    inset: 0
+    width: 100%
+    height: 100%
+    max-width: none
+    max-height: none
+    padding: 0
+    margin: 0
+    border: 0
+    overflow: hidden
+    background: none
+    color: #25272a
+    font: 14px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif
+
+    &::backdrop
+        background: transparent
+
+        @media (max-width: 999px)
+            background: rgba(0,0,0,.32)
+
+    button, input
+        border: none
+        font: inherit
+        color: inherit
+        background: none
+        padding: 0
+        min-width: 0
+
+    button
+        cursor: pointer
+        display: inline-flex
+        align-items: center
+        justify-content: center
+        gap: 5px
+        border-radius: 6px
+        transition: background .16s, color .16s
+
+        &:disabled
+            cursor: default
+            color: #72777c
+
+        &:not(:disabled):hover
+            background: #ebedef
+
+        &.primary
+            background: #303235
+            color: #fff
+            padding: 9px 12px
+
+            &:not(:disabled):hover
+                background: #141618
+
+    button:focus-visible, input:focus-visible, select:focus-visible
+        outline: 2px solid #2072cf
+        outline-offset: 2px
+
+    i
+        font-size: 18px
+
+    small
+        font-size: 12px
+        color: #636971
+
+    .LinkDrawer-panel
+        position: absolute
+        inset: 0 0 0 auto
+        width: min(420px, 100vw)
+        display: flex
+        flex-direction: column
+        background: #f5f6f7
+        box-shadow: -2px 0 14px rgba(0,0,0,.16)
+        animation: LinkDrawer-open .25s ease-out
+
+    .LinkDrawer-close
+        position: absolute
+        right: calc(100% + 8px)
+        top: 10px
+        height: 40px
+        width: 40px
+        color: white
+        border-radius: 50%
+        text-shadow: 0 1px 3px rgba(0,0,0,.3)
+
+        i
+            font-size: 25px
+            filter: drop-shadow(0 1px 2px rgba(0,0,0,.3))
+
+        &:not(:disabled):hover
+            background: rgba(0,0,0,.25)
+
+    header
+        flex: none
+        display: flex
+        align-items: center
+        background: white
+        padding: 0 16px
+        min-height: clamp(62px, 12vh, 90px)
+        border-bottom: 1px solid #eee
+
+        h2
+            margin: 0 14px
+            font-size: 24px
+            font-weight: 550
+
+        button
+            flex: 1
+            flex-direction: column
+            color: #686d71
+            font-size: 13px
+            min-height: 56px
+            gap: 6px
+
+            i
+                font-size: 21px
+
+            &[aria-pressed=true]
+                color: #17181a
+                font-weight: 600
+
+            &:not(:disabled):hover
+                background: #f7f7f7
+
+    .LinkDrawer-search
+        margin: 16px 20px
+        height: 40px
+        flex: none
+        background: #fff
+        display: flex
+        gap: 10px
+        align-items: center
+        padding: 0 14px
+        border-radius: 6px
+        color: #636971
+
+        input
+            width: 100%
+            height: 100%
+            color: #25272a
+            outline: 0
+
+        &:focus-within
+            box-shadow: 0 0 0 1px #bdc3cb
+
+    .LinkDrawer-catalog
+        min-height: 0
+        flex: 1
+        display: grid
+        grid-template-columns: 126px 1fr
+
+        nav
+            background: #fff
+            padding: 10px 6px
+            overflow-y: auto
+
+            button
+                width: 100%
+                color: #62676c
+                justify-content: flex-start
+                padding: 0 8px
+                min-height: 44px
+                gap: 9px
+                font-size: 13px
+
+                i
+                    font-size: 16px
+
+                &[aria-pressed=true]
+                    background: #f2f3f4
+                    font-weight: 600
+                    color: #202327
+
+    .LinkDrawer-list
+        padding: 0 16px 10px
+        overflow-y: auto
+        min-width: 0
+
+        > .primary
+            margin-bottom: 12px
+            width: 100%
+            font-size: 13px
+
+    article
+        display: flex
+        align-items: center
+        gap: 10px
+        padding: 15px 12px
+        background: #fff
+        border-radius: 6px
+        margin-bottom: 10px
+
+        .SiteIcon
+            font-size: 39px
+
+        div
+            min-width: 0
+            flex: 1
+
+        strong, small
+            display: block
+            white-space: nowrap
+            overflow: hidden
+            text-overflow: ellipsis
+
+        strong
+            font-size: 14px
+            font-weight: 550
+            margin-bottom: 2px
+
+        button
+            height: 32px
+            min-width: 56px
+            font-size: 12px
+            padding: 0 7px
+            border: 1px solid #dfe1e4
+
+            &:disabled
+                color: #506f62
+                border: none
+                padding: 0 2px
+
+            i
+                font-size: 14px
+
+    .LinkDrawer-custom
+        padding: 14px 0
+        text-align: center
+
+        button
+            background: white
+            padding: 9px 18px
+
+    footer
+        font-size: 12px
+        color: #565e66
+        background: white
+        padding: 13px 18px
+        border-top: 1px solid #eee
+        text-align: center
+
+    .LinkDrawer-scroll
+        flex: 1
+        min-height: 0
+        overflow-y: auto
+        padding: clamp(12px, 3vh, 24px) clamp(14px, 5vw, 30px)
+        overscroll-behavior: contain
+
+    .LinkEditor-body, .LinksSettings
+        background: #fff
+        padding: 22px 20px
+        border-radius: 6px
+
+    .LinkEditor
+        display: flex
+        flex-direction: column
+        flex: 1
+        min-height: 0
+
+        h3, label
+            display: block
+            font-weight: 600
+            margin: 0 0 12px
+            font-size: 14px
+
+        label + label, label + h3
+            margin-top: 22px
+
+        label input:not([type=range])
+            display: block
+            width: 100%
+            height: 38px
+            margin-top: 5px
+            font-weight: 400
+            border-bottom: 1px solid #e1e4e8
+            outline: none
+
+            &:focus
+                border-color: #2677cd
+
+    .LinkEditor-back
+        width: 100%
+        justify-content: flex-start
+        text-align: left
+        margin: 0 0 24px
+        gap: 8px
+
+        span, small
+            display: block
+            overflow: hidden
+            text-overflow: ellipsis
+            white-space: nowrap
+
+    .LinkEditor-choices
+        display: flex
+        justify-content: space-between
+        align-items: flex-start
+        gap: 4px
+
+        button
+            flex: 1
+            flex-direction: column
+            padding: 5px 1px
+            gap: 8px
+            border: 1px solid transparent
+
+            &[aria-pressed=true]
+                border-color: #939aa2
+                background: #f8f9fa
+
+                small
+                    color: #232629
+                    font-weight: 600
+
+        .SiteIcon, .LinkEditor-upload, .LinkEditor-more
+            font-size: clamp(42px, 13vw, 56px)
+
+        .LinkEditor-upload, .LinkEditor-more
+            width: 1em
+            height: 1em
+            display: grid
+            place-items: center
+            border-radius: 50%
+            border: 1px dashed #b9bfc4
+            color: #7d858d
+
+            i
+                font-size: 24px
+
+        .LinkEditor-more
+            border-style: solid
+
+        &.LinkEditor-remote
+            margin-top: 16px
+
+            small
+                font-size: 11px
+                overflow-wrap: anywhere
+
+            img, i
+                width: 36px
+                height: 36px
+                object-fit: contain
+
+            i
+                display: grid
+                place-items: center
+
+    .LinkEditor-library
+        margin-top: 15px
+
+        input
+            background: #f2f3f4
+            width: 100%
+            height: 36px
+            padding: 0 10px
+            border-radius: 6px
+            margin-bottom: 8px
+
+        > div
+            display: grid
+            grid-template-columns: repeat(auto-fill, minmax(45px, 1fr))
+            max-height: 156px
+            overflow-y: auto
+            overscroll-behavior: contain
+
+        button
+            height: 50px
+            font-size: 35px
+
+    .LinkEditor-options
+        margin-top: 18px
+        background: #f5f6f7
+        padding: 16px
+        border-radius: 6px
+
+        > button
+            padding: 8px 14px
+            background: white
+
+    .LinkEditor-colors
+        display: flex
+        flex-wrap: wrap
+        gap: 8px
+
+        button, input
+            width: 21px
+            height: 21px
+            padding: 0
+            border-radius: 6px
+            color: white
+            cursor: pointer
+
+    .LinkEditor-actions
+        flex: none
+        display: flex
+        gap: 10px
+        flex-wrap: wrap
+        background: white
+        padding: 16px clamp(14px, 5vw, 30px)
+
+        button
+            flex: 1
+            height: 40px
+            background: #eee
+
+            &.primary
+                background: #303235
+
+            &.danger
+                background: white
+                color: #ba2828
+
+        p
+            width: 100%
+            color: #ba2828
+            margin: 0 0 4px
+
+.LinkDrawer, .LinksSettings
+    output
+        float: right
+        font-weight: 400
+        font-variant-numeric: tabular-nums
+
+    input[type=range]
+        display: block
+        margin: 12px 0
+        width: 100%
+        accent-color: #384048
+
+.LinksSettings
+    .LinksSettings-grid
+        display: flex
+        gap: 14px
+
+        label
+            flex: 1
+            margin: 0
+
+    label
+        display: block
+        margin: 20px 0
+
+    select
+        display: block
+        margin: 6px 0 0
+        padding: 6px
+        border: 1px solid #c8cdd1
+        border-radius: 5px
+        width: 100%
+        background: white
+
+    input[type=checkbox]
+        margin-right: 8px
+        accent-color: #303235
+
+    p
+        font-size: 13px
+        line-height: 1.6
+        color: #646b71
+        margin: 12px 0 0
+
+    button.LinksSettings-reset
+        border: 0
+        border-radius: 6px
+        background: #f1f2f3
+        padding: 9px 14px
+        cursor: pointer
+
+@keyframes LinkDrawer-open
+    from
+        transform: translateX(100%)
+
+@media (max-width: 480px)
+    .LinkDrawer
+        .LinkDrawer-close
+            right: 8px
+            top: 11px
+            color: #222
+
+            i
+                filter: none
+
+        header
+            padding: 0 48px 0 6px
+
+        .LinkDrawer-catalog
+            display: flex
+            flex-direction: column
+
+            nav
+                padding: 4px
+                display: flex
+                overflow-x: auto
+                flex: none
+                margin-bottom: 12px
+
+                button
+                    flex: none
+                    width: auto
+
+        .LinkEditor-body
+            padding: 16px 10px
+
+@media (prefers-reduced-motion: reduce)
+    .LinkDrawer .LinkDrawer-panel
+        animation: none

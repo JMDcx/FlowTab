@@ -1,368 +1,303 @@
-.Links
-    align-items: center
-    border-radius: 2rem
+// Only compact widgets sharing a slot with the shortcut grid. The clock
+// and search engine retain their own settings and independent positions.
+.Widgets .container .Slot:has(.Links)
     display: flex
     flex-direction: column
-    margin: 0 auto
-    max-width: 940px
-    padding: 0.4rem 1.75rem 1rem
-    position: relative
-    width: min(92vw, 940px)
+    max-width: 100%
 
-    &--manage
-        background: transparent
+    &.middleCentre
+        padding-bottom: clamp(12px, 4.6vh, 58px)
+
+    // Center the whole stack in the space left by the 420px side panel.
+    @media (min-width: 1000px)
+        &:is(.topCentre, .middleCentre, .bottomCentre)
+            @media (prefers-reduced-motion: no-preference)
+                transition: translate .28s ease
+
+            &:has(.Links--panel)
+                translate: -210px 0
+
+    > .Widget:has(.Links)
+        margin: 0
+
+    > .Widget:has(.Time.Digital)
+        margin: 0 auto clamp(8px, 1.9vh, 24px)
+
+        .Time.Digital h1
+            font-weight: 500
+            font-size: min(2.25em, 7.4vh, 14vw)
+            letter-spacing: -0.035em
+            text-shadow: 0 2px 10px rgba(0,0,0,.16)
+
+    > .Widget:has(.Search)
+        margin: 0 auto clamp(14px, 6.9vh, 90px)
+        z-index: 2
+
+        .Search
+            margin: 0 auto
+            width: min(86vw, clamp(440px, calc(268px + 20vw), 900px))
+
+            > input
+                height: clamp(38px, calc(25px + 3.4vh), 72px)
+                padding: 0 20px
+                border-radius: clamp(8px, 1.37vh, 14px)
+                box-shadow: 0 1px 4px rgba(0,0,0,.21)
+                font-size: clamp(14px, 2.05vh, 20px)
+                font-weight: 400
+
+                &::placeholder
+                    color: #70777e !important
+
+                &:focus
+                    transform: none
+                    box-shadow: 0 2px 9px rgba(0,0,0,.23)
+
+.SiteIcon
+    display: inline-flex
+    flex: none
+    width: 1em
+    height: 1em
+    overflow: hidden
+    align-items: center
+    justify-content: center
+    color: white
+    line-height: 1
+    font-weight: 500
+    text-shadow: none
+
+    img
+        display: block
+        pointer-events: none
+
+.Links
+    width: calc(var(--columns) * var(--cell-width))
+    max-width: calc(100vw - 26px)
+    position: relative
+    margin: 0 auto
+    user-select: none
+    touch-action: pan-y
+    text-align: center
+
+    button, a
+        padding: 0
+        font: inherit
+        color: inherit
+        background: none
+        border: 0
+        cursor: pointer
+        text-decoration: none
+
+        &:focus-visible
+            outline: 2px solid currentColor
+            outline-offset: 3px
+            border-radius: 6px
+
+    .Links-stage
+        transition: transform .28s ease
 
     .Links-grid
         display: grid
-        gap: 1.6rem 1.25rem
-        grid-template-columns: repeat(6, minmax(0, 1fr))
+        grid-template-columns: repeat(var(--columns), minmax(0, 1fr))
+        grid-template-rows: repeat(var(--rows), var(--cell-height))
         justify-items: center
-        min-height: 354px
-        transition: opacity 0.18s ease, transform 0.18s ease
-        width: 100%
+        align-items: start
+        animation: Links-page .26s ease-out
 
-        &.is-transitioning
-            opacity: 0.72
-            transform: translateY(4px)
-
-    .Links-pagination
-        display: flex
-        gap: 0.85rem
-        margin-top: 0.8rem
-
-        button
-            background: rgba(255, 255, 255, 0.4)
-            border: none
-            border-radius: 999px
-            cursor: pointer
-            height: 0.7rem
-            padding: 0
-            transition: transform 0.18s ease, background 0.18s ease
-            width: 0.7rem
-
-            &.is-active
-                background: white
-                transform: scale(1.15)
-
-.LinkTile
-    align-items: center
-    background: transparent
-    border: none
-    color: white
-    display: flex
-    flex-direction: column
-    gap: 0.7rem
-    min-width: 4.8rem
-    padding: 0
-    position: relative
-    text-align: center
-    text-decoration: none
-    width: auto
-
-    &:hover
-        text-decoration: none
-
-    &--manage
-        .LinkTile-circle
-            animation: Links-wiggle 0.72s ease-in-out infinite alternate
-            box-shadow: 0 14px 34px rgba(10, 28, 58, 0.3)
-
-    &--add
-        .LinkTile-circle
-            background: rgba(255, 255, 255, 0.08)
-            border: 2px dashed rgba(255, 255, 255, 0.55)
-            color: rgba(255, 255, 255, 0.92)
-
-    .LinkTile-hit
-        align-items: center
-        background: transparent
-        border: none
-        cursor: pointer
-        display: flex
-        justify-content: center
-        padding: 0
+    .Links-cell
         position: relative
-        text-decoration: none
-
-    .LinkTile-circle
-        align-items: center
-        background: transparent
-        border-radius: 999px
-        display: flex
-        height: 4.8rem
-        justify-content: center
-        overflow: hidden
-        position: relative
-        transition: transform 0.18s ease
-        width: 4.8rem
-
-    .LinkTile-hit:hover .LinkTile-circle
-        transform: translateY(-2px)
-
-    img
-        height: 4.2rem
-        width: 4.2rem
-
-    .LinkTile-fallback
-        color: white
-        font-size: 2.25rem
-        font-weight: 700
-        text-transform: uppercase
-
-    .LinkTile-customIcon
-        background-repeat: no-repeat
-        background-size: cover
-        border-radius: inherit
-        height: 100%
-        inset: 0
-        position: absolute
-        width: 100%
-
-    .LinkTile-label
-        font-size: 0.95rem
-        line-height: 1.2
-        max-width: 7rem
-        overflow: hidden
-        pointer-events: none
-        text-overflow: ellipsis
-        white-space: nowrap
-
-    .LinkTile-delete
-        align-items: center
-        background: #f84f4f
-        border: none
-        border-radius: 999px
-        color: white
-        cursor: pointer
-        display: flex
-        height: 1.5rem
-        justify-content: center
-        position: absolute
-        right: 0.35rem
-        top: -0.1rem
-        width: 1.5rem
-        z-index: 2
-
-    .LinkTile-edit
-        align-items: center
-        background: rgba(9, 20, 40, 0.45)
-        border: 2px dashed rgba(255, 255, 255, 0.78)
-        border-radius: 999px
-        color: white
-        cursor: pointer
-        display: flex
-        height: 2.3rem
-        inset: 1.25rem auto auto 50%
-        justify-content: center
-        position: absolute
-        transform: translateX(-50%)
-        width: 2.3rem
-        z-index: 2
-
-.LinksModal
-    box-sizing: border-box
-    color: #142338
-    display: grid
-    gap: 1rem
-    font-size: 16px
-    line-height: 1.4
-    width: min(92vw, 420px)
-
-    h3
-        text-align: center
-        margin: 0
-        font-size: 1.45rem
-        font-weight: 700
-        padding-left: 30px
-
-
-    label
-        color: #2a3b52
         display: grid
-        font-size: 0.95rem
-        font-weight: 600
-        gap: 0.45rem
-        text-align: left
-
-    input
-        appearance: none
-        background: #f8fbff
-        border: 1px solid #c8d4e2
-        box-sizing: border-box
-        border-radius: 0.9rem
-        color: #142338
-        font-size: 1rem
-        line-height: 1.2
-        outline: none
-        padding: 0.9rem 1rem
+        justify-items: center
         width: 100%
+        min-width: 0
 
-        &:focus
-            border-color: #2495f2
-            box-shadow: 0 0 0 4px rgba(36, 149, 242, 0.12)
+        &.is-new
+            animation: Links-in .25s ease-out
 
-        &::placeholder
-            color: #90a1b5
-
-    .LinksModal-error
-        color: #d84343
-        font-size: 0.92rem
-        margin: 0
-
-    .LinksModal-sectionTitle
-        justify-self: start
-        color: #2a3b52
-        font-size: 0.95rem
-        font-weight: 600
-        margin: 0
-
-    .LinksModal-iconSection
-        display: grid
-        gap: 0.8rem
-
-    .LinksModal-iconOptions
-        display: flex
-        gap: 1rem
-        justify-content: center
-        width: 100%
-
-    .LinksModal-iconOption
-        align-items: center
-        color: #64758a
-        display: flex
-        flex-direction: column
-        font-size: 0.88rem
-        gap: 0.55rem
-        min-width: 8.5rem
-
-    .LinksModal-iconButton
-        background: transparent
-        border: none
-        cursor: pointer
-        padding: 0
-
-    .LinksModal-iconCircle
-        align-items: center
-        background: #f8fbff
-        border: 1px solid #c8d4e2
-        border-radius: 999px
-        box-sizing: border-box
-        display: flex
-        height: 7.75rem
-        justify-content: center
-        overflow: hidden
-        position: relative
-        width: 7.75rem
-
-        img
-            height: 5.7rem
-            width: 5.7rem
-
-        &--upload
-            border-style: dashed
-
-    .LinksModal-iconFallback,
-    .LinksModal-iconPlus
-        color: #4b5d74
-        font-size: 3.2rem
-        font-weight: 700
-
-    .LinksModal-iconPreview
-        background-position: 50% 50%
-        background-repeat: no-repeat
-        background-size: cover
-        height: 100%
-        inset: 0
-        position: absolute
-        width: 100%
-
-    .LinksModal-cropControls
-        display: grid
-        gap: 0.85rem
-
-        label
-            gap: 0.35rem
-
-        input[type="range"]
-            box-shadow: none
-            padding: 0
-
-    .LinksModal-resetIcon
-        justify-self: start
-
-    .LinksModal-actions
-        display: flex
-        gap: 0.75rem
-        justify-content: center
-        margin-top: 0.25rem
-        padding-left: 30px
-
-    .button
-        align-items: center
-        appearance: none
-        background: #eef3f8
-        border: 1px solid #d2dde8
-        border-radius: 999px
-        color: #16314f
-        cursor: pointer
-        display: inline-flex
-        font-size: 0.98rem
-        font-weight: 600
-        justify-content: center
-        min-width: 120px
-        padding: 0.82rem 1.35rem
-        transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease
-
-        &:hover
-            box-shadow: 0 10px 24px rgba(21, 49, 79, 0.12)
-            transform: translateY(-1px)
-
-    .button--primary
-        background: linear-gradient(135deg, #1686eb 0%, #4ebaf9 100%)
-        border-color: transparent
-        color: white
-
-    .button--danger
-        background: #ef5350
-        border-color: transparent
-        color: white
-
-.LinksSettings-note
-    color: #5f6f81
-    font-size: 0.95rem
-    line-height: 1.5
-    margin: 0.75rem 0 0
-
-@media (max-width: 900px)
-    .Links
-        width: min(94vw, 700px)
-
-        .Links-grid
-            grid-template-columns: repeat(4, minmax(0, 1fr))
-            min-height: auto
-
-@media (max-width: 560px)
-    .Links
-        padding: 1rem
-
-        .Links-grid
-            grid-template-columns: repeat(3, minmax(0, 1fr))
-            gap: 1rem 0.8rem
+        &.is-target .LinkTile-circle
+            outline: 2px dashed currentColor
+            outline-offset: 4px
+            transform: scale(.92)
 
     .LinkTile
-        .LinkTile-circle
-            height: 4.2rem
-            width: 4.2rem
+        display: flex
+        flex-direction: column
+        align-items: center
+        gap: var(--label-gap)
+        max-width: 100%
+        min-width: 0
 
-        img
-            height: 3.45rem
-            width: 3.45rem
+        &:hover
+            text-decoration: none
 
-        .LinkTile-label
-            font-size: 0.85rem
+        &:hover .LinkTile-circle
+            transform: translateY(-2px) scale(1.035)
+
+        &:active .LinkTile-circle
+            transform: scale(.96)
+
+    .LinkTile-circle
+        display: grid
+        place-items: center
+        position: relative
+        width: 1em
+        height: 1em
+        font-size: var(--diameter)
+        transition: transform .18s ease
+
+    .LinkTile-label
+        display: block
+        width: min(calc(var(--cell-width) - 8px), max(80px, calc(var(--diameter) + 12px)))
+        overflow: hidden
+        text-overflow: ellipsis
+        white-space: nowrap
+        font-size: var(--label-size)
+        font-weight: 400
+        line-height: 1.25
+        opacity: .9
+        text-shadow: 0 1px 4px rgba(0,0,0,.55)
+
+    &--noNames .Links-cell .LinkTile-label
+        display: none
+
+    .Links-empty .LinkTile-circle
+        border: 1px dashed currentColor
+        border-radius: 50%
+
+        i
+            font-size: .4em
+
+    &--manage
+        .Links-cell .SiteIcon
+            animation: Links-wiggle .35s ease-in-out infinite alternate
+
+        .Links-cell:nth-child(even) .SiteIcon
+            animation-delay: -.26s
+
+        .LinkTile:hover .LinkTile-pencil, .LinkTile:focus-visible .LinkTile-pencil
+            opacity: 1
+
+    .LinkTile-pencil
+        pointer-events: none
+        position: absolute
+        inset: 0
+        display: grid
+        place-items: center
+        color: #222
+        background: rgba(255,255,255,.55)
+        font-size: .39em
+        opacity: 0
+        transition: opacity .15s
+
+    .LinkTile-delete
+        display: grid
+        place-items: center
+        position: absolute
+        left: calc(50% + var(--diameter) * .36)
+        top: calc(var(--diameter) * .14)
+        transform: translate(-50%, -50%)
+        width: 30px
+        height: 30px
+        color: #f44
+        font-size: clamp(16px, calc(var(--diameter) * .19), 23px)
+        z-index: 1
+
+        i
+            display: grid
+            place-items: center
+            background: rgba(255,255,255,.8)
+            border-radius: 50%
+
+        &:hover i
+            background: white
+            transform: scale(1.12)
+
+    .Links-controls, .Links-pagination
+        display: flex
+        align-items: center
+        justify-content: center
+
+        button
+            display: grid
+            place-items: center
+            width: clamp(24px, 7vw, 30px)
+            height: var(--pager-height)
+            font-size: 20px
+
+            &:disabled
+                opacity: .35
+                cursor: default
+
+    .Links-controls
+        height: var(--pager-height)
+        position: relative
+        top: clamp(-12px, calc(90px - var(--cell-height)), 0px)
+
+    .Links-dot::before
+        content: ""
+        width: clamp(8px, 1.37vh, 12px)
+        aspect-ratio: 1
+        border-radius: 50%
+        background: currentColor
+        opacity: .36
+        transition: opacity .18s, transform .18s
+        box-shadow: 0 1px 3px rgba(0,0,0,.15)
+
+    .Links-dot[aria-current]::before, .Links-dot:hover::before
+        opacity: 1
+
+    .Links-dot:hover::before
+        transform: scale(1.18)
+
+    @media (min-width: 1000px)
+        &--panel .Links-stage
+            transform: scale(var(--panel-scale))
+
+.Links-corner
+    position: fixed
+    right: clamp(12px, 1.5vw, 32px)
+    top: clamp(12px, 2.74vh, 32px)
+    border: none
+    background: rgba(0,0,0,.26)
+    color: white
+    font-size: 23px
+    width: 40px
+    height: 40px
+    padding: 0
+    border-radius: 50%
+    cursor: pointer
+    display: grid
+    place-items: center
+    transition: background .18s
+
+    &:hover, &:focus-visible
+        background: rgba(0,0,0,.5)
+
+    & ~ .Links-corner
+        display: none
+
+@keyframes Links-page
+    from
+        opacity: .35
+        transform: translateX(var(--slide-from))
+    to
+        opacity: 1
+        transform: translateX(0)
+
+@keyframes Links-in
+    from
+        transform: scale(.75)
+        opacity: 0
+    to
+        transform: scale(1)
+        opacity: 1
 
 @keyframes Links-wiggle
-    0%
-        transform: rotate(-2.2deg)
-    100%
-        transform: rotate(2.2deg)
+    from
+        transform: rotate(-1.8deg)
+    to
+        transform: rotate(1.8deg)
+
+@media (prefers-reduced-motion: reduce)
+    .Links *, .Links-corner
+        animation: none !important
+        transition: none !important

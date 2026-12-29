@@ -1,224 +1,391 @@
-import React, { FC } from "react";
-import { useKeyPress } from "../../../hooks";
-import LinkEditorModal from "./LinkEditorModal";
+import React, { FC, useContext, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { UiContext } from "../../../contexts/ui";
+import { Icon } from "../../../views/shared";
+import { reorderLink } from "./actions";
+import { displayName, parseAddress } from "./catalog";
+import { clamp, getPage } from "./layout";
+import LinkDrawer, { Panel } from "./LinkDrawer";
 import LinkTile from "./LinkTile";
-import { Props, defaultData } from "./types";
+import { reducer } from "./reducer";
+import { Props, defaultData, Link } from "./types";
+import { useGrid } from "./useGrid";
+import { useLabels } from "./useLabels";
 import "./Links.sass";
 
-const linksPerPage = 18;
-
 const Links: FC<Props> = ({ data = defaultData, setData }) => {
-  const [currentPage, setCurrentPage] = React.useState(0);
-  const [editingIndex, setEditingIndex] = React.useState<number | null>(null);
-  const [isManageMode, setIsManageMode] = React.useState(false);
-  const [isCreating, setIsCreating] = React.useState(false);
-  const [isPageTransitioning, setIsPageTransitioning] = React.useState(false);
-  const hasMounted = React.useRef(false);
-  const isEditorOpen = isCreating || editingIndex !== null;
+  const t = useLabels();
+  const root = useRef<HTMLDivElement>(null);
+  const grid = useGrid(root, data);
+  const { settings, errors } = useContext(UiContext);
+  const [managing, setManaging] = useState(false);
+  const [panel, setPanel] = useState<Panel | null>(null);
+  // Keep a link visible, not a stale page number, across resizes.
+  const [anchor, setAnchor] = useState(0);
+  const [dragOver, setDragOver] = useState<number>();
+  const dragged = useRef<number>();
+  const lastWheel = useRef(-Infinity);
+  const wheelLocked = useRef(false);
+  const wheelDelta = useRef(0);
+  const touch = useRef<{ x: number; y: number }>();
+  const { links } = data;
+  const { capacity } = grid;
+  const { page, pages, start } = getPage(links.length, capacity, anchor);
+  const [direction, setDirection] = useState(1);
+  const [added, setAdded] = useState<number>();
+  const current = links.slice(start, start + capacity);
+  const addLabel = t("添加网站", "Add site");
 
-  useKeyPress(
-    ({ key }) => {
-      const index = Number(key) - 1;
-      if (!isManageMode && data.links[index]) {
-        data.linkOpenStyle
-          ? window.open(data.links[index].url, "_blank")
-          : window.location.assign(data.links[index].url);
-      }
-    },
-    ["1", "2", "3", "4", "5", "6", "7", "8", "9"],
-  );
+  function go(next: number) {
+    next = clamp(next, 0, pages - 1);
+    if (page === next) return;
+    setDirection(next > page ? 1 : -1);
+    setAnchor(next * capacity);
+    setAdded(undefined);
+  }
 
-  const totalPages = Math.max(
-    1,
-    Math.ceil((data.links.length + (isManageMode ? 1 : 0)) / linksPerPage),
-  );
-  const safePage = Math.min(currentPage, totalPages - 1);
-  const pageStart = safePage * linksPerPage;
-  const pageLinks = data.links.slice(pageStart, pageStart + linksPerPage);
-  const hasAddTile =
-    isManageMode &&
-    data.links.length < pageStart + linksPerPage &&
-    pageLinks.length < linksPerPage;
+  function append(items: Link[]) {
+    if (!items.length) return;
+    setData({ ...data, links: [...links, ...items] });
+    setDirection(1);
+    setAdded(links.length);
+    setAnchor(links.length + items.length - 1);
+  }
 
-  React.useEffect(() => {
-    if (currentPage !== safePage) setCurrentPage(safePage);
-  }, [currentPage, safePage]);
-
-  React.useEffect(() => {
-    if (!hasMounted.current) {
-      hasMounted.current = true;
+  function remove(index: number) {
+    const label = displayName(links[index]);
+    if (
+      !window.confirm(
+        t(
+          "从导航中删除「" + label + "」？",
+          "Remove “" + label + "” from your shortcuts?",
+        ),
+      )
+    )
       return;
-    }
+    setAdded(undefined);
+    setData({ ...data, links: links.filter((_, i) => i !== index) });
+    setAnchor(Math.max(0, Math.min(start, links.length - 2)));
+    setPanel(null);
+    if (links.length === 1) setManaging(false);
+  }
 
-    setIsPageTransitioning(true);
-    const timeout = window.setTimeout(() => {
-      setIsPageTransitioning(false);
-    }, 180);
+  function move(to: number) {
+    const from = dragged.current;
+    setDragOver(undefined);
+    dragged.current = undefined;
+    if (from === undefined || from === to) return;
+    setData({ ...data, links: reducer(links, reorderLink(from, to)) });
+    setAnchor(to);
+    setAdded(undefined);
+  }
 
-    return () => window.clearTimeout(timeout);
-  }, [safePage]);
-
-  React.useEffect(() => {
-    if (!isManageMode || isEditorOpen) return;
-
-    const dismiss = (event: MouseEvent) => {
-      const target = event.target as HTMLElement | null;
+  useEffect(() => {
+    if (!managing || panel !== null) return;
+    function dismiss(event: PointerEvent) {
       if (
-        target?.closest(".LinkTile-hit") ||
-        target?.closest(".LinkTile-edit") ||
-        target?.closest(".LinkTile-delete") ||
-        target?.closest(".Links-pagination") ||
-        target?.closest(".Modal")
-      ) {
+        !(event.target as Element).closest(
+          ".LinkTile, .LinkTile-delete, .Links-controls, .Links-corner",
+        )
+      )
+        setManaging(false);
+    }
+    document.addEventListener("pointerdown", dismiss);
+    return () => document.removeEventListener("pointerdown", dismiss);
+  }, [managing, panel]);
+
+  useEffect(() => {
+    if (settings || errors || panel !== null) return;
+    function owns(target: EventTarget | null) {
+      if (
+        !(target instanceof Element) ||
+        document.querySelector("dialog[open], .Modal-container")
+      )
+        return false;
+      const activeGrid =
+        target.closest(".Links") ?? document.querySelector(".Links");
+      return activeGrid === root.current;
+    }
+    function onKey(event: KeyboardEvent) {
+      if (
+        !owns(event.target) ||
+        event.defaultPrevented ||
+        event.isComposing ||
+        event.altKey ||
+        event.ctrlKey ||
+        event.metaKey
+      )
+        return;
+      if (event.key === "Escape") {
+        setManaging(false);
         return;
       }
-      setIsManageMode(false);
-    };
-
-    document.addEventListener("mousedown", dismiss);
-    document.addEventListener("contextmenu", dismiss);
-
-    return () => {
-      document.removeEventListener("mousedown", dismiss);
-      document.removeEventListener("contextmenu", dismiss);
-    };
-  }, [isEditorOpen, isManageMode]);
-
-  const handleWheel = (event: React.WheelEvent<HTMLDivElement>) => {
-    if (totalPages <= 1) return;
-
-    const delta = Math.sign(event.deltaY);
-    if (delta === 0) return;
-
-    event.preventDefault();
-    setCurrentPage((page) => {
-      if (delta > 0) return Math.min(page + 1, totalPages - 1);
-      return Math.max(page - 1, 0);
-    });
-  };
-
-  const saveLinks = (links: typeof data.links) => {
-    setData({
-      ...data,
-      links,
-    });
-  };
-
-  const openCreate = () => {
-    setIsCreating(true);
-    setEditingIndex(null);
-    setIsManageMode(true);
-  };
-
-  const openEdit = (index: number) => {
-    setEditingIndex(index);
-    setIsCreating(false);
-    setIsManageMode(true);
-  };
-
-  const closeEditor = () => {
-    setEditingIndex(null);
-    setIsCreating(false);
-  };
-
-  const handleSave = (link: (typeof data.links)[number]) => {
-    if (isCreating) {
-      saveLinks(data.links.concat(link));
-      setCurrentPage(Math.floor(data.links.length / linksPerPage));
-      return;
+      const el = event.target as HTMLElement;
+      const arrow = event.key === "ArrowRight" || event.key === "ArrowLeft";
+      if (
+        el.isContentEditable ||
+        el.matches("select,textarea") ||
+        (el instanceof HTMLInputElement &&
+          !(arrow && el.closest(".Search") && !el.value))
+      )
+        return;
+      if (arrow && pages > 1) {
+        event.preventDefault();
+        go(page + (event.key === "ArrowRight" ? 1 : -1));
+      } else if (!managing && /^[1-9]$/.test(event.key)) {
+        const link = current[Number(event.key) - 1];
+        const url = link && parseAddress(link.url);
+        if (url)
+          data.linkOpenStyle
+            ? window.open(url.href, "_blank", "noopener,noreferrer")
+            : window.location.assign(url.href);
+      }
     }
 
-    if (editingIndex === null) return;
-    saveLinks(
-      data.links.map((item, index) => (index === editingIndex ? link : item)),
-    );
-  };
+    function onWheel(event: WheelEvent) {
+      if (event.ctrlKey || event.metaKey || pages < 2 || !owns(event.target))
+        return;
+      const el = event.target as Element;
+      if (
+        (el.closest(".Widget") && !root.current?.contains(el)) ||
+        el.closest("textarea,select,input")
+      )
+        return;
+      const now = performance.now();
+      const sinceLast = now - lastWheel.current;
+      lastWheel.current = now;
+      // A trackpad fling emits many small events, including a long inertial tail.
+      if (sinceLast < 120 && wheelLocked.current) return;
+      if (sinceLast >= 120) {
+        wheelDelta.current = 0;
+        wheelLocked.current = false;
+      }
+      const delta =
+        Math.abs(event.deltaX) > Math.abs(event.deltaY)
+          ? event.deltaX
+          : event.deltaY;
+      if (Math.sign(wheelDelta.current) !== Math.sign(delta))
+        wheelDelta.current = 0;
+      wheelDelta.current += event.deltaMode ? delta * 40 : delta;
+      if (Math.abs(wheelDelta.current) < 28) return;
+      wheelLocked.current = true;
+      go(page + Math.sign(wheelDelta.current));
+    }
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("wheel", onWheel, { passive: true });
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("wheel", onWheel);
+    };
+  });
 
-  const removeAt = (index: number) => {
-    saveLinks(data.links.filter((_, i) => i !== index));
-    if (editingIndex === index) closeEditor();
+  const style = {
+    "--panel-scale": Math.min(
+      1,
+      (window.innerWidth - 438) / (grid.pitchX * grid.columns),
+    ),
+    "--columns": grid.columns,
+    "--rows": grid.rows,
+    "--cell-width": grid.pitchX + "px",
+    "--cell-height": grid.pitchY + "px",
+    "--diameter": grid.icon + "px",
+    "--label-size": grid.font + "px",
+    "--label-gap": grid.labelGap + "px",
+    "--pager-height": grid.pager + "px",
+    "--slide-from": direction * 16 + "%",
+  } as React.CSSProperties;
+
+  const firstDot = clamp(page - 3, 0, Math.max(0, pages - 7));
+  const open = () => {
+    setManaging(false);
+    setPanel("library");
   };
 
   return (
     <>
       <div
-        className={`Links ${isManageMode ? "Links--manage" : ""}`}
-        onWheel={handleWheel}
-        onContextMenu={(event) => {
-          const target = event.target as HTMLElement;
-          if (target.closest(".LinkTile-hit")) {
-            event.preventDefault();
-            setIsManageMode(true);
-          }
+        ref={root}
+        className={[
+          "Links",
+          managing && "Links--manage",
+          data.hideNames && "Links--noNames",
+          panel !== null && "Links--panel",
+        ]
+          .filter(Boolean)
+          .join(" ")}
+        style={style}
+        role="region"
+        aria-label={t("快捷导航", "Quick links")}
+        onTouchStart={(event) => {
+          const point = event.touches[0];
+          touch.current =
+            event.touches.length === 1
+              ? { x: point.clientX, y: point.clientY }
+              : undefined;
+        }}
+        onTouchEnd={(event) => {
+          if (!touch.current) return;
+          const point = event.changedTouches[0];
+          const dx = point.clientX - touch.current.x;
+          if (
+            Math.abs(dx) > 45 &&
+            Math.abs(dx) > Math.abs(point.clientY - touch.current.y) * 1.5
+          )
+            go(page - Math.sign(dx));
+          touch.current = undefined;
         }}
       >
-        <div
-          className={`Links-grid ${isPageTransitioning ? "is-transitioning" : ""}`}
-        >
-          {pageLinks.map((link, index) => {
-            const absoluteIndex = pageStart + index;
-            return (
-              <LinkTile
-                isManageMode={isManageMode}
-                key={`${link.url}-${absoluteIndex}`}
-                link={link}
-                onDelete={() => removeAt(absoluteIndex)}
-                onEdit={() => openEdit(absoluteIndex)}
-                onEnterManageMode={(event) => {
-                  event.preventDefault();
-                  setIsManageMode(true);
-                }}
-                openInNewTab={data.linkOpenStyle}
-              />
-            );
-          })}
-
-          {hasAddTile ? (
-            <LinkTile
-              isAddTile
-              isManageMode={isManageMode}
-              onAdd={openCreate}
-              onEnterManageMode={(event) => {
-                event.preventDefault();
-                setIsManageMode(true);
-              }}
-              openInNewTab={data.linkOpenStyle}
-            />
-          ) : null}
-        </div>
-
-        {totalPages > 1 ? (
-          <div className="Links-pagination">
-            {Array.from({ length: totalPages }).map((_, index) => (
+        <div className="Links-stage">
+          <div className="Links-grid" key={page}>
+            {current.map((link, i) => {
+              const index = start + i;
+              return (
+                <div
+                  key={index + ":" + link.url}
+                  className={[
+                    "Links-cell",
+                    dragOver === index && "is-target",
+                    added !== undefined && index >= added && "is-new",
+                  ]
+                    .filter(Boolean)
+                    .join(" ")}
+                  draggable
+                  onDragStart={(event) => {
+                    dragged.current = index;
+                    event.dataTransfer.effectAllowed = "move";
+                    event.dataTransfer.setData("text/plain", link.url);
+                  }}
+                  onDragOver={(event) => {
+                    if (dragged.current === undefined) return;
+                    event.preventDefault();
+                    setDragOver(index);
+                  }}
+                  onDrop={(event) => {
+                    event.preventDefault();
+                    move(index);
+                  }}
+                  onDragEnd={() => {
+                    dragged.current = undefined;
+                    setDragOver(undefined);
+                  }}
+                >
+                  <LinkTile
+                    link={link}
+                    radius={data.iconRadius ?? 50}
+                    managing={managing}
+                    openInNewTab={data.linkOpenStyle}
+                    onManage={() => setManaging(true)}
+                    onEdit={() => setPanel(index)}
+                    onDelete={() => remove(index)}
+                  />
+                </div>
+              );
+            })}
+            {!links.length && (
               <button
-                aria-label={`Go to page ${index + 1}`}
-                className={index === safePage ? "is-active" : ""}
-                key={index}
-                onClick={() => setCurrentPage(index)}
                 type="button"
-              />
-            ))}
+                className="LinkTile Links-empty"
+                onClick={open}
+              >
+                <span className="LinkTile-circle">
+                  <Icon name="plus" />
+                </span>
+                <span className="LinkTile-label">{addLabel}</span>
+              </button>
+            )}
           </div>
-        ) : null}
+        </div>
+        <div className="Links-controls">
+          {pages > 1 && (
+            <nav
+              className="Links-pagination"
+              aria-label={t("切换导航页", "Shortcut pages")}
+            >
+              {pages > 7 && (
+                <button
+                  type="button"
+                  disabled={!page}
+                  onClick={() => go(page - 1)}
+                  aria-label={t("上一页", "Previous page")}
+                >
+                  <Icon name="chevron-left" />
+                </button>
+              )}
+              {Array.from(
+                { length: Math.min(pages, 7) },
+                (_, i) => firstDot + i,
+              ).map((n) => (
+                <button
+                  key={n}
+                  type="button"
+                  className="Links-dot"
+                  aria-label={t("第 " + (n + 1) + " 页", "Page " + (n + 1))}
+                  title={n + 1 + " / " + pages}
+                  aria-current={n === page ? "page" : undefined}
+                  onClick={() => go(n)}
+                  onDragOver={(e) => {
+                    if (dragged.current !== undefined) e.preventDefault();
+                  }}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    move(Math.min(links.length - 1, n * capacity));
+                  }}
+                />
+              ))}
+              {pages > 7 && (
+                <button
+                  type="button"
+                  disabled={page === pages - 1}
+                  onClick={() => go(page + 1)}
+                  aria-label={t("下一页", "Next page")}
+                >
+                  <Icon name="chevron-right" />
+                </button>
+              )}
+            </nav>
+          )}
+          {managing && (
+            <>
+              <button type="button" onClick={open} aria-label={addLabel}>
+                <Icon name="plus" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setManaging(false)}
+                aria-label={t("完成", "Done")}
+              >
+                <Icon name="check" />
+              </button>
+            </>
+          )}
+        </div>
       </div>
-
-      {isEditorOpen ? (
-        <LinkEditorModal
-          initialValue={
-            editingIndex !== null ? data.links[editingIndex] : undefined
-          }
-          onClose={closeEditor}
-          onDelete={
-            editingIndex !== null
-              ? () => {
-                  removeAt(editingIndex);
-                  closeEditor();
-                }
-              : undefined
-          }
-          onSave={handleSave}
+      {!settings &&
+        !errors &&
+        panel === null &&
+        createPortal(
+          <button
+            type="button"
+            className="Links-corner"
+            title={addLabel}
+            aria-label={addLabel}
+            onClick={open}
+          >
+            <Icon name="plus" />
+          </button>,
+          document.body,
+        )}
+      {panel !== null && (
+        <LinkDrawer
+          panel={panel}
+          setPanel={setPanel}
+          data={data}
+          setData={setData}
+          onAdd={append}
+          onDelete={remove}
+          onClose={() => setPanel(null)}
         />
-      ) : null}
+      )}
     </>
   );
 };

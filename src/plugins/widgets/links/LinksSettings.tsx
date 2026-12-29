@@ -1,9 +1,82 @@
-import React, { FC } from "react";
-import { Props, defaultData } from "./types";
+import React from "react";
+import { defaultData, Props } from "./types";
+import { useLabels } from "./useLabels";
 
-const LinksSettings: FC<Props> = ({ data = defaultData, setData }) => {
+const LinksSettings: React.FC<Pick<Props, "data" | "setData">> = ({
+  data = defaultData,
+  setData,
+}) => {
+  const t = useLabels();
+  const rows = data.rows ?? 3;
+  const columns = data.columns ?? 6;
+  const size = data.iconSize ?? 60;
+  const radius = data.iconRadius ?? 50;
   return (
     <div className="LinksSettings">
+      <div className="LinksSettings-grid">
+        <label>
+          {t("每页行数", "Rows")}
+          <select
+            value={rows}
+            onChange={(e) => setData({ ...data, rows: Number(e.target.value) })}
+          >
+            {[1, 2, 3, 4, 5, 6].map((n) => (
+              <option key={n}>{n}</option>
+            ))}
+          </select>
+        </label>
+        <label>
+          {t("每行列数", "Columns")}
+          <select
+            value={columns}
+            onChange={(e) =>
+              setData({ ...data, columns: Number(e.target.value) })
+            }
+          >
+            {[3, 4, 5, 6, 7, 8, 9, 10].map((n) => (
+              <option key={n}>{n}</option>
+            ))}
+          </select>
+        </label>
+      </div>
+      <p>
+        {t(
+          "窗口较小时会自动减少行数或列数。",
+          "Smaller windows fit fewer rows or columns.",
+        )}
+      </p>
+      <label>
+        {t("图标大小", "Icon size")} <output>{size}%</output>
+        <input
+          type="range"
+          min={35}
+          max={85}
+          value={size}
+          onChange={(e) =>
+            setData({ ...data, iconSize: Number(e.target.value) })
+          }
+        />
+      </label>
+      <label>
+        {t("图标圆角", "Corner radius")} <output>{radius}%</output>
+        <input
+          type="range"
+          min={0}
+          max={50}
+          value={radius}
+          onChange={(e) =>
+            setData({ ...data, iconRadius: Number(e.target.value) })
+          }
+        />
+      </label>
+      <label>
+        <input
+          type="checkbox"
+          checked={!!data.hideNames}
+          onChange={() => setData({ ...data, hideNames: !data.hideNames })}
+        />
+        {t("隐藏图标名称", "Hide labels")}
+      </label>
       <label>
         <input
           type="checkbox"
@@ -12,15 +85,31 @@ const LinksSettings: FC<Props> = ({ data = defaultData, setData }) => {
             setData({ ...data, linkOpenStyle: !data.linkOpenStyle })
           }
         />
-        Links open in a new tab
+        {t("在新标签页中打开网站", "Open links in a new tab")}
       </label>
-
-      <p className="LinksSettings-note">
-        Right click any quick link on the dashboard to enter manage mode and
-        add, edit, or remove sites.
+      <button
+        type="button"
+        className="LinksSettings-reset"
+        onClick={() =>
+          setData({
+            ...data,
+            rows: 3,
+            columns: 6,
+            iconRadius: 50,
+            iconSize: 60,
+            hideNames: false,
+          })
+        }
+      >
+        {t("恢复默认布局", "Restore default layout")}
+      </button>
+      <p>
+        {t(
+          "右键进入编辑，拖动图标排序，拖到分页圆点可跨页移动。",
+          "Right-click to edit. Drag to reorder, or drop on a page dot to move across pages.",
+        )}
       </p>
     </div>
   );
 };
-
 export default LinksSettings;

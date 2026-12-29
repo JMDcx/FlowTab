@@ -38,6 +38,15 @@ const config = {
   module: {
     rules: [
       {
+        test: /\.woff2$/i,
+        type: "asset/resource",
+        generator: {
+          filename: isWeb
+            ? "fonts/[name].[contenthash:12][ext]"
+            : "fonts/[name][ext]",
+        },
+      },
+      {
         test: /\.css$/,
         use: [MiniCssExtractPlugin.loader, "css-loader"],
       },

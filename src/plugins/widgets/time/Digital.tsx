@@ -1,16 +1,9 @@
 import React, { FC } from "react";
 
 import IntlTime from "./IntlTime";
+import type { DigitalOptions } from "./clockStyles";
 
-type Props = {
-  hour12: boolean;
-  showMinutes: boolean;
-  showSeconds: boolean;
-  showDayPeriod: boolean;
-  time: Date;
-};
-
-const Digital: FC<Props> = (props) => (
+const Digital: FC<DigitalOptions & { time: Date }> = (props) => (
   <div className="Time Digital">
     <h1>
       <IntlTime {...props} />

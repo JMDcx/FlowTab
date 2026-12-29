@@ -36,6 +36,7 @@ const Time: FC<Props> = ({ data = defaultData }) => {
       ) : (
         <Digital
           time={time}
+          clockStyle={data.clockStyle}
           hour12={hour12}
           showMinutes={showMinutes}
           showSeconds={showSeconds}

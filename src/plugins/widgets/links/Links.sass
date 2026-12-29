@@ -291,10 +291,9 @@ html:has(.Links-pagination)
     height: 44px
     display: grid
     place-items: center
-    border: 1px solid rgba(255,255,255,.32)
-    background: rgba(15,40,62,.6)
-    box-shadow: 0 2px 12px rgba(8,34,55,.17)
-    backdrop-filter: blur(14px)
+    border: 0
+    background: rgba(7,17,32,.22)
+    backdrop-filter: blur(2px)
     padding: 0
     border-radius: 50%
     cursor: pointer
@@ -304,11 +303,12 @@ html:has(.Links-pagination)
         width: 29px
         height: 29px
         display: block
+        filter: drop-shadow(0 1px 2px rgba(0,24,50,.32))
         pointer-events: none
 
     &:hover, &:focus-visible
-        background: rgba(12,41,67,.84)
-        box-shadow: 0 4px 17px rgba(13,57,85,.24)
+        background: rgba(7,17,32,.36)
+        box-shadow: 0 3px 12px rgba(6,24,44,.12)
         transform: scale(1.08)
 
         img

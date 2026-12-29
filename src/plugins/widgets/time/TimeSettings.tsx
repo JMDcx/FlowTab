@@ -2,12 +2,44 @@ import { useLabels } from "../../../hooks/useLabels";
 import React, { FC } from "react";
 
 import { Props, defaultData } from "./types";
+import ClockFace from "./ClockFace";
+import { clockStyles, resolveStyle } from "./clockStyles";
 import TimeZoneInput from "../../../views/shared/timeZone/TimeZoneInput";
+
+const specimen = new Date(2026, 0, 1, 8, 26, 8);
 
 const TimeSettings: FC<Props> = ({ data = defaultData, setData }) => {
   const t = useLabels();
   return (
     <div className="TimeSettings">
+      {data.mode === "digital" && (
+        <div
+          className="ClockPicker"
+          role="group"
+          aria-label={t("时钟样式", "Clock style")}
+        >
+          {clockStyles.map(({ id, zh, en }) => (
+            <button
+              type="button"
+              key={id}
+              aria-pressed={id === resolveStyle(data.clockStyle)}
+              onClick={() => setData({ ...data, clockStyle: id })}
+            >
+              <span className="ClockPicker-sample" aria-hidden="true">
+                <ClockFace
+                  clockStyle={id}
+                  time={specimen}
+                  locale="en-GB"
+                  hour12={false}
+                  showMinutes
+                  showSeconds={false}
+                />
+              </span>
+              {t(zh, en)}
+            </button>
+          ))}
+        </div>
+      )}
       <label>
         {t("时钟名称", "Name")}
         <input

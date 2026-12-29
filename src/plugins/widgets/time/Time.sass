@@ -4,3 +4,49 @@
         border: 0
         border-top: 2px solid #ecf0f1
         margin: 1rem 0
+
+.TimeSettings .ClockPicker
+    display: grid
+    grid-template-columns: repeat(3, minmax(0,1fr))
+    gap: 7px
+    margin: 0 0 18px
+
+    button
+        display: block
+        background: white
+        color: var(--secondary)
+        font: 500 12px/1.4 system-ui, sans-serif
+        padding: 3px 3px 5px
+        cursor: pointer
+        border: 1px solid var(--line)
+        border-radius: 11px
+        min-width: 0
+        transition: color .16s, background .16s, border-color .16s
+
+        &:hover, &:focus-visible
+            border-color: var(--accent)
+
+        &[aria-pressed=true]
+            color: var(--accent)
+            border-color: var(--accent)
+            box-shadow: 0 0 0 1px var(--accent)
+            background: var(--selected)
+
+    .ClockPicker-sample
+        container-type: inline-size
+        display: block
+        width: 100%
+        border-radius: 7px
+        margin-bottom: 5px
+        height: 44px
+        background: linear-gradient(150deg,#526675,#223743)
+        font: 500 19px/44px system-ui, sans-serif
+        color: white
+        letter-spacing: -.03em
+
+    .ClockFace
+        height: 100%
+        font-size: min(21px, 24cqw)
+
+    @media (max-width: 360px)
+        grid-template-columns: repeat(2, minmax(0,1fr))

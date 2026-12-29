@@ -1,8 +1,10 @@
 import { API } from "../../types";
+import type { ClockStyle } from "./clockStyles";
 
 type Data = {
   hour12: boolean;
   mode: "analogue" | "digital";
+  clockStyle?: ClockStyle;
   showDate: boolean;
   showMinutes: boolean;
   showSeconds: boolean;

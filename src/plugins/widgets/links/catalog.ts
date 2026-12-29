@@ -3,14 +3,14 @@ import type { Link } from "./types";
 export const groups = {
   popular: ["常用网站", "Favorites"],
   ai: ["AI 工具", "AI tools"],
-  work: ["办公邮箱", "Productivity"],
-  search: ["搜索资讯", "Search & news"],
-  dev: ["开发技术", "Development"],
+  work: ["办公邮箱", "Work"],
+  search: ["搜索资讯", "Search"],
+  dev: ["开发技术", "Dev"],
   study: ["学习科研", "Research"],
   social: ["社交社区", "Social"],
   media: ["影音娱乐", "Media"],
   design: ["设计素材", "Design"],
-  life: ["生活购物", "Lifestyle"],
+  life: ["生活购物", "Life"],
 } as const;
 
 export type Group = keyof typeof groups;

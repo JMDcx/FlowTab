@@ -1,254 +1,217 @@
 .LinkDrawer
-    position: fixed
-    inset: 0
-    width: 100%
-    height: 100%
-    max-width: none
-    max-height: none
-    padding: 0
-    margin: 0
-    border: 0
-    overflow: hidden
-    background: none
-    color: #25272a
-    font: 14px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif
-
-    &::backdrop
-        background: transparent
-
-        @media (max-width: 999px)
-            background: rgba(0,0,0,.32)
-
-    button, input
-        border: none
-        font: inherit
-        color: inherit
-        background: none
-        padding: 0
-        min-width: 0
-
-    button
-        cursor: pointer
-        display: inline-flex
-        align-items: center
-        justify-content: center
-        gap: 5px
-        border-radius: 6px
-        transition: background .16s, color .16s
-
-        &:disabled
-            cursor: default
-            color: #72777c
-
-        &:not(:disabled):hover
-            background: #ebedef
-
-        &.primary
-            background: #303235
-            color: #fff
-            padding: 9px 12px
-
-            &:not(:disabled):hover
-                background: #141618
-
-    button:focus-visible, input:focus-visible, select:focus-visible
-        outline: 2px solid #2072cf
-        outline-offset: 2px
-
-    i
-        font-size: 18px
-
-    small
-        font-size: 12px
-        color: #636971
-
-    .LinkDrawer-panel
-        position: absolute
-        inset: 0 0 0 auto
-        width: min(420px, 100vw)
-        display: flex
-        flex-direction: column
-        background: #f5f6f7
-        box-shadow: -2px 0 14px rgba(0,0,0,.16)
-        animation: LinkDrawer-open .25s ease-out
-
-    .LinkDrawer-close
-        position: absolute
-        right: calc(100% + 8px)
-        top: 10px
-        height: 40px
-        width: 40px
-        color: white
-        border-radius: 50%
-        text-shadow: 0 1px 3px rgba(0,0,0,.3)
-
-        i
-            font-size: 25px
-            filter: drop-shadow(0 1px 2px rgba(0,0,0,.3))
-
-        &:not(:disabled):hover
-            background: rgba(0,0,0,.25)
-
-    header
+    .LinkDrawer-tabs
         flex: none
-        display: flex
-        align-items: center
-        background: white
-        padding: 0 16px
-        min-height: clamp(62px, 12vh, 90px)
-        border-bottom: 1px solid #eee
+        position: relative
+        display: grid
+        grid-template-columns: repeat(3, minmax(0, 1fr))
+        margin: 0 var(--pad) 16px
+        padding: 4px
+        background: #eaf0f5
+        border-radius: 13px
 
-        h2
-            margin: 0 14px
-            font-size: 24px
-            font-weight: 550
+        &::before
+            content: ""
+            position: absolute
+            inset: 4px auto 4px 4px
+            width: calc((100% - 8px) / 3)
+            background: white
+            box-shadow: 0 1px 4px rgba(17,50,74,.12)
+            border-radius: 10px
+            translate: calc(var(--tab) * 100%) 0
+            transition: translate .34s cubic-bezier(.22,1.22,.36,1)
 
         button
-            flex: 1
-            flex-direction: column
-            color: #686d71
-            font-size: 13px
-            min-height: 56px
-            gap: 6px
-
-            i
-                font-size: 21px
+            position: relative
+            font-size: 14px
+            min-height: 34px
+            color: var(--secondary)
+            background: none
 
             &[aria-pressed=true]
-                color: #17181a
+                color: var(--ink)
                 font-weight: 600
-
-            &:not(:disabled):hover
-                background: #f7f7f7
+                i
+                    color: var(--accent)
+                    animation: Choice-in .32s var(--spring)
+            &:hover
+                color: var(--accent)
 
     .LinkDrawer-search
-        margin: 16px 20px
-        height: 40px
+        position: relative
         flex: none
-        background: #fff
-        display: flex
-        gap: 10px
-        align-items: center
-        padding: 0 14px
-        border-radius: 6px
-        color: #636971
+        margin: 0 var(--pad) 12px
 
-        input
-            width: 100%
-            height: 100%
-            color: #25272a
-            outline: 0
+        i
+            position: absolute
+            left: 13px
+            top: 12px
+            pointer-events: none
+            color: var(--secondary)
+            transition: color .2s,scale .26s var(--spring)
 
-        &:focus-within
-            box-shadow: 0 0 0 1px #bdc3cb
+        &:focus-within i
+            color: var(--accent)
+            scale: 1.08
+
+        input[type=search]
+            padding-left: 39px
+            height: 42px
 
     .LinkDrawer-catalog
-        min-height: 0
         flex: 1
-        display: grid
-        grid-template-columns: 126px 1fr
+        min-height: 0
+        display: flex
+        flex-direction: column
 
         nav
-            background: #fff
-            padding: 10px 6px
-            overflow-y: auto
+            flex: none
+            margin: 0 calc(var(--pad) - 5px) 10px
+            display: grid
+            grid-template-columns: repeat(5, minmax(0,1fr))
+            position: relative
+            --group-height: clamp(50px,8.3vh,62px)
 
+            &::before
+                content: ""
+                position: absolute
+                width: 20%
+                height: var(--group-height)
+                border-radius: 13px
+                background: var(--selected)
+                translate: calc(var(--x) * 100%) calc(var(--y) * 100%)
+                transition: translate .3s var(--ease)
             button
-                width: 100%
-                color: #62676c
-                justify-content: flex-start
-                padding: 0 8px
-                min-height: 44px
-                gap: 9px
+                position: relative
+                flex-direction: column
+                height: var(--group-height)
+                gap: 5px
                 font-size: 13px
-
+                font-weight: 450
+                line-height: 1.2
+                color: var(--secondary)
+                background: transparent
                 i
-                    font-size: 16px
-
+                    font-size: 19px
+                    transition: transform .28s var(--spring)
+                &:hover
+                    color: var(--accent)
+                    i
+                        transform: translateY(-2px)
                 &[aria-pressed=true]
-                    background: #f2f3f4
                     font-weight: 600
-                    color: #202327
+                    color: var(--accent)
+                    i
+                        animation: Choice-in .36s var(--spring)
 
     .LinkDrawer-list
-        padding: 0 16px 10px
-        overflow-y: auto
-        min-width: 0
+        flex: 1
+        min-height: 0
+        overflow: auto
+        overscroll-behavior: contain
+        scrollbar-width: thin
+        scrollbar-color: #c4d1dc transparent
+        padding: 0 var(--pad) 12px
+        h3
+            display: flex
+            align-items: baseline
+            gap: 8px
+            font-size: 14px
+            font-weight: 600
+            margin: 0
+            padding: 10px 0 8px
+            border-bottom: 1px solid var(--line)
+            small
+                font-variant-numeric: tabular-nums
 
         > .primary
-            margin-bottom: 12px
             width: 100%
-            font-size: 13px
+            padding: 10px
+            margin: 12px auto 3px
+            font-size: 14px
 
     article
         display: flex
         align-items: center
-        gap: 10px
-        padding: 15px 12px
-        background: #fff
-        border-radius: 6px
-        margin-bottom: 10px
-
+        gap: 13px
+        border-radius: 12px
+        padding: 11px 9px
+        margin: 2px -9px
+        transition: background-color .18s
         .SiteIcon
-            font-size: 39px
-
+            font-size: 40px
+            transition: transform .3s var(--spring)
+        &:hover
+            background: var(--tint)
+            .SiteIcon
+                transform: scale(1.06)
         div
             min-width: 0
             flex: 1
-
         strong, small
             display: block
             white-space: nowrap
             overflow: hidden
             text-overflow: ellipsis
-
         strong
-            font-size: 14px
+            line-height: 1.4
+            font-size: 15px
             font-weight: 550
             margin-bottom: 2px
-
         button
-            height: 32px
-            min-width: 56px
-            font-size: 12px
-            padding: 0 7px
-            border: 1px solid #dfe1e4
-
-            &:disabled
-                color: #506f62
-                border: none
-                padding: 0 2px
-
+            min-height: 32px
+            min-width: 76px
+            padding: 0 10px
+            border-radius: 18px
+            font-size: 13px
+            font-weight: 550
+            background: var(--selected)
+            color: var(--accent)
+            span
+                display: inline-flex
+                align-items: center
+                gap: 4px
             i
-                font-size: 14px
+                font-size: 15px
+                transition: rotate .3s var(--ease)
+            &:not(:disabled):hover
+                background: var(--accent)
+                color: white
+                i
+                    rotate: 90deg
+            &:disabled
+                color: #4a706a
+                font-weight: 450
+                background: none
+                i
+                    animation: Choice-in .35s var(--spring)
 
     .LinkDrawer-custom
         padding: 14px 0
         text-align: center
-
         button
-            background: white
-            padding: 9px 18px
+            color: var(--accent)
+            background: var(--tint)
+            padding: 10px 18px
 
     footer
-        font-size: 12px
-        color: #565e66
-        background: white
-        padding: 13px 18px
-        border-top: 1px solid #eee
+        flex: none
+        display: grid
+        place-items: center
+        color: var(--secondary)
+        border-top: 1px solid var(--line)
+        min-height: 44px
+        font-size: 13px
         text-align: center
+        padding: 8px 16px
+        span
+            display: inline-flex
+            gap: 6px
+            align-items: center
+            color: #216b5d
+            animation: Sheet-row .24s var(--ease)
 
     .LinkDrawer-scroll
-        flex: 1
-        min-height: 0
-        overflow-y: auto
-        padding: clamp(12px, 3vh, 24px) clamp(14px, 5vw, 30px)
-        overscroll-behavior: contain
-
-    .LinkEditor-body, .LinksSettings
-        background: #fff
-        padding: 22px 20px
-        border-radius: 6px
+        padding: 3px var(--pad) 24px
 
     .LinkEditor
         display: flex
@@ -258,61 +221,75 @@
 
         h3, label
             display: block
-            font-weight: 600
-            margin: 0 0 12px
+            font-weight: 550
+            margin: 0
             font-size: 14px
 
         label + label, label + h3
-            margin-top: 22px
+            margin-top: 20px
 
         label input:not([type=range])
             display: block
-            width: 100%
-            height: 38px
-            margin-top: 5px
-            font-weight: 400
-            border-bottom: 1px solid #e1e4e8
-            outline: none
+            margin-top: 7px
 
-            &:focus
-                border-color: #2677cd
+    .LinkEditor-preview
+        display: flex
+        align-items: center
+        gap: 15px
+        padding: 17px
+        margin: 0 0 21px
+        background: var(--tint)
+        border-radius: 16px
+        .SiteIcon, > i
+            font-size: 54px
+            animation: Choice-in .26s var(--spring)
+        > i
+            color: #7294aa
+            stroke-width: 1
+            svg
+                stroke-width: 1.25
+        div
+            min-width: 0
+        strong, small
+            display: block
+            white-space: nowrap
+            text-overflow: ellipsis
+            overflow: hidden
+        strong
+            font-size: 17px
+            font-weight: 600
 
     .LinkEditor-back
-        width: 100%
-        justify-content: flex-start
-        text-align: left
-        margin: 0 0 24px
-        gap: 8px
-
-        span, small
-            display: block
-            overflow: hidden
-            text-overflow: ellipsis
-            white-space: nowrap
+        color: var(--accent)
+        margin: -5px 0 20px
+        padding: 6px 8px
 
     .LinkEditor-choices
-        display: flex
-        justify-content: space-between
-        align-items: flex-start
-        gap: 4px
-
+        margin-top: 9px
+        display: grid
+        grid-template-columns: repeat(4,minmax(0,1fr))
+        align-items: stretch
+        gap: 6px
         button
-            flex: 1
             flex-direction: column
-            padding: 5px 1px
+            padding: 10px 1px
             gap: 8px
-            border: 1px solid transparent
-
-            &[aria-pressed=true]
-                border-color: #939aa2
-                background: #f8f9fa
-
+            border-radius: 13px
+            border: 1px solid var(--line)
+            &[aria-pressed=true], &[aria-expanded=true]
+                border-color: #7cb7d8
+                background: var(--selected)
                 small
-                    color: #232629
-                    font-weight: 600
-
+                    color: var(--accent)
+                    font-weight: 550
+            &:hover
+                border-color: #86bada
+            &:hover > :first-child
+                scale: 1.07
+            > :first-child
+                transition: scale .23s var(--spring)
         .SiteIcon, .LinkEditor-upload, .LinkEditor-more
-            font-size: clamp(42px, 13vw, 56px)
+            font-size: clamp(39px,12vw,49px)
 
         .LinkEditor-upload, .LinkEditor-more
             width: 1em
@@ -320,187 +297,147 @@
             display: grid
             place-items: center
             border-radius: 50%
-            border: 1px dashed #b9bfc4
-            color: #7d858d
-
+            background: var(--tint)
+            color: var(--secondary)
             i
-                font-size: 24px
-
-        .LinkEditor-more
-            border-style: solid
+                font-size: 21px
 
         &.LinkEditor-remote
             margin-top: 16px
-
             small
-                font-size: 11px
+                font-size: 12px
                 overflow-wrap: anywhere
-
             img, i
-                width: 36px
-                height: 36px
+                width: 32px
+                height: 32px
                 object-fit: contain
-
             i
                 display: grid
                 place-items: center
 
     .LinkEditor-library
         margin-top: 15px
-
-        input
-            background: #f2f3f4
-            width: 100%
-            height: 36px
-            padding: 0 10px
-            border-radius: 6px
-            margin-bottom: 8px
-
         > div
+            margin-top: 9px
             display: grid
-            grid-template-columns: repeat(auto-fill, minmax(45px, 1fr))
-            max-height: 156px
+            grid-template-columns: repeat(auto-fill,minmax(48px,1fr))
+            max-height: 162px
             overflow-y: auto
             overscroll-behavior: contain
 
         button
-            height: 50px
+            height: 52px
             font-size: 35px
+            &:hover
+                background: var(--selected)
+
+    .LinkEditor-options, .LinkEditor-library
+        animation: Sheet-row .25s var(--ease)
 
     .LinkEditor-options
         margin-top: 18px
-        background: #f5f6f7
-        padding: 16px
-        border-radius: 6px
-
+        background: var(--tint)
+        padding: 18px
+        border-radius: 14px
         > button
-            padding: 8px 14px
+            margin-top: 12px
+            padding: 7px 12px
             background: white
 
     .LinkEditor-colors
+        margin-top: 16px
         display: flex
         flex-wrap: wrap
-        gap: 8px
-
-        button, input
-            width: 21px
-            height: 21px
+        align-items: center
+        gap: 7px
+        button, input[type=color]
+            width: 24px
+            height: 24px
             padding: 0
-            border-radius: 6px
+            border-radius: 50%
             color: white
             cursor: pointer
+            &:hover
+                scale: 1.14
+        input[type=color]::-webkit-color-swatch-wrapper
+            padding: 0
+        input[type=color]::-webkit-color-swatch
+            border-radius: 50%
+            border: 2px solid white
 
     .LinkEditor-actions
         flex: none
         display: flex
         gap: 10px
         flex-wrap: wrap
-        background: white
-        padding: 16px clamp(14px, 5vw, 30px)
-
+        padding: 16px var(--pad)
+        border-top: 1px solid var(--line)
         button
             flex: 1
             height: 40px
-            background: #eee
-
-            &.primary
-                background: #303235
-
+            &:not(.primary)
+                background: var(--tint)
+            &:not(.primary):hover
+                background: #e2edf4
             &.danger
-                background: white
-                color: #ba2828
-
+                background: none
+                color: var(--danger)
+                &:hover
+                    background: #fceef0
         p
             width: 100%
-            color: #ba2828
+            color: var(--danger)
             margin: 0 0 4px
 
-.LinkDrawer, .LinksSettings
-    output
-        float: right
-        font-weight: 400
-        font-variant-numeric: tabular-nums
+    @media (max-height: 580px)
+        .LinkDrawer-catalog
+            overflow-y: auto
+            overscroll-behavior: contain
+        .LinkDrawer-list
+            overflow: visible
+            flex: none
+        footer
+            min-height: 34px
+        .LinkEditor-actions
+            padding-block: 9px
 
-    input[type=range]
-        display: block
-        margin: 12px 0
-        width: 100%
-        accent-color: #384048
+    @media (max-width: 355px)
+        .LinkDrawer-tabs i
+            display: none
+        .LinkDrawer-catalog nav button
+            font-size: 12px
+        .LinkEditor-choices small
+            font-size: 12px
 
-.LinksSettings
-    .LinksSettings-grid
-        display: flex
-        gap: 14px
-
-        label
-            flex: 1
-            margin: 0
-
+.SideSheet .LinksSettings
     label
         display: block
-        margin: 20px 0
+        font-weight: 500
+        margin: 21px 0
 
-    select
-        display: block
-        margin: 6px 0 0
-        padding: 6px
-        border: 1px solid #c8cdd1
-        border-radius: 5px
-        width: 100%
-        background: white
-
-    input[type=checkbox]
-        margin-right: 8px
-        accent-color: #303235
+    .LinksSettings-grid
+        display: grid
+        grid-template-columns: 1fr 1fr
+        gap: 16px
+        label
+            margin: 0
+        select
+            margin-top: 7px
 
     p
         font-size: 13px
-        line-height: 1.6
-        color: #646b71
-        margin: 12px 0 0
+        line-height: 1.55
+        color: var(--secondary)
+        margin: 10px 0
 
     button.LinksSettings-reset
-        border: 0
-        border-radius: 6px
-        background: #f1f2f3
         padding: 9px 14px
-        cursor: pointer
+        color: var(--accent)
+        background: var(--tint)
+        &:hover
+            background: var(--selected)
 
-@keyframes LinkDrawer-open
+@keyframes Choice-in
     from
-        transform: translateX(100%)
-
-@media (max-width: 480px)
-    .LinkDrawer
-        .LinkDrawer-close
-            right: 8px
-            top: 11px
-            color: #222
-
-            i
-                filter: none
-
-        header
-            padding: 0 48px 0 6px
-
-        .LinkDrawer-catalog
-            display: flex
-            flex-direction: column
-
-            nav
-                padding: 4px
-                display: flex
-                overflow-x: auto
-                flex: none
-                margin-bottom: 12px
-
-                button
-                    flex: none
-                    width: auto
-
-        .LinkEditor-body
-            padding: 16px 10px
-
-@media (prefers-reduced-motion: reduce)
-    .LinkDrawer .LinkDrawer-panel
-        animation: none
+        scale: .72
+        opacity: .6

@@ -1,14 +1,9 @@
 import React from "react";
+import dolphin from "../../../FlowTab_128.png";
 import "./Logo.css";
-import flowTabLogo from "../../../FlowTab.png";
 
-const Logo: React.FC = () => (
-  <h1 className="Logo">
-    <span className="Logo-mark">
-      <img src={flowTabLogo} alt="FlowTab" />
-    </span>
-    <span className="Logo-wordmark">FlowTab</span>
-  </h1>
+const Logo = () => (
+  <img className="Logo" src={dolphin} alt="" draggable={false} />
 );
 
 export default Logo;

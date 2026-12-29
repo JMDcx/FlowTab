@@ -1,3 +1,4 @@
+import { useLabels } from "../../../hooks/useLabels";
 import { getTimezoneOffset } from "date-fns-tz";
 import React from "react";
 import zones from "./zones.json";
@@ -16,6 +17,7 @@ type ZoneOption = {
 let cachedZoneOptions: ZoneOption[] | null = null;
 
 const TimeZoneInput: React.FC<Props> = ({ timeZone, onChange }) => {
+  const t = useLabels();
   const [zoneOptions, setZoneOptions] = React.useState(cachedZoneOptions);
 
   React.useEffect(() => {
@@ -49,7 +51,7 @@ const TimeZoneInput: React.FC<Props> = ({ timeZone, onChange }) => {
       value={timeZone || ""}
       onChange={(event) => onChange(event.target.value || null)}
     >
-      <option value="">Automatic</option>
+      <option value="">{t("自动", "Automatic")}</option>
       {zoneOptions ? (
         zoneOptions.map((option) => (
           <option key={option.id} value={option.id}>
@@ -57,7 +59,7 @@ const TimeZoneInput: React.FC<Props> = ({ timeZone, onChange }) => {
           </option>
         ))
       ) : (
-        <option disabled>Loading...</option>
+        <option disabled>{t("加载中…", "Loading…")}</option>
       )}
     </select>
   );

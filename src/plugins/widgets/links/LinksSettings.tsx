@@ -1,6 +1,7 @@
+import Slider from "../../../views/shared/Slider";
 import React from "react";
 import { defaultData, Props } from "./types";
-import { useLabels } from "./useLabels";
+import { useLabels } from "../../../hooks/useLabels";
 
 const LinksSettings: React.FC<Pick<Props, "data" | "setData">> = ({
   data = defaultData,
@@ -47,8 +48,7 @@ const LinksSettings: React.FC<Pick<Props, "data" | "setData">> = ({
       </p>
       <label>
         {t("图标大小", "Icon size")} <output>{size}%</output>
-        <input
-          type="range"
+        <Slider
           min={35}
           max={85}
           value={size}
@@ -59,8 +59,7 @@ const LinksSettings: React.FC<Pick<Props, "data" | "setData">> = ({
       </label>
       <label>
         {t("图标圆角", "Corner radius")} <output>{radius}%</output>
-        <input
-          type="range"
+        <Slider
           min={0}
           max={50}
           value={radius}

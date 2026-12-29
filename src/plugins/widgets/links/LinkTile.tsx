@@ -3,7 +3,7 @@ import { Icon } from "../../../views/shared";
 import { displayName, parseAddress } from "./catalog";
 import SiteIcon from "./SiteIcon";
 import type { Link } from "./types";
-import { useLabels } from "./useLabels";
+import { useLabels } from "../../../hooks/useLabels";
 
 type Props = {
   link: Link;
@@ -48,6 +48,7 @@ const LinkTile: React.FC<Props> = ({
       <>
         <button
           className="LinkTile"
+          draggable
           type="button"
           aria-label={t("编辑 ", "Edit ") + name}
           title={name}
@@ -71,7 +72,7 @@ const LinkTile: React.FC<Props> = ({
     <a
       className="LinkTile"
       href={parseAddress(link.url)?.href}
-      draggable={false}
+      draggable
       target={openInNewTab ? "_blank" : "_self"}
       rel="noopener noreferrer"
       title={name}

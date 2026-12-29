@@ -1,59 +1,59 @@
 import React from "react";
-import { FormattedMessage } from "react-intl";
 import { addWidget, removeWidget, reorderWidget } from "../../db/action";
 import { selectWidgets } from "../../db/select";
 import { db } from "../../db/state";
+import { useLabels } from "../../hooks/useLabels";
 import { useSelector } from "../../lib/db/react";
 import { widgetConfigs } from "../../plugins";
+import { Icon } from "../shared";
 import Widget from "./Widget";
+import { widgetName } from "./widgetNames";
 
 const Widgets: React.FC = () => {
   const widgets = useSelector(db, selectWidgets);
-
+  const t = useLabels();
+  const add = t("添加组件", "Add widget");
   return (
-    <div>
-      <h2>
-        <FormattedMessage
-          id="widgets"
-          defaultMessage="Widgets"
-          description="Widgets title"
-        />
-      </h2>
-
-      <label>
-        <select
-          value=""
-          onChange={(event) => addWidget(event.target.value)}
-          className="primary"
-        >
-          <option disabled value="">
-            Add a new widget
-          </option>
-          {widgetConfigs.map((plugin) => (
-            <option key={plugin.key} value={plugin.key}>
-              {plugin.name}
+    <section className="Settings-widgets Sheet-row">
+      <div className="Settings-heading">
+        <h3>{t("小组件", "Widgets")}</h3>
+        <label className="Settings-add">
+          <Icon name="plus" />
+          {add}
+          <select
+            value=""
+            aria-label={add}
+            onChange={(event) => addWidget(event.target.value)}
+          >
+            <option disabled value="">
+              {add}
             </option>
-          ))}
-        </select>
-      </label>
-
-      {widgets.map((widget, index) => (
-        <Widget
-          key={widget.id}
-          plugin={widget}
-          onMoveUp={
-            index > 0 ? () => reorderWidget(index, index - 1) : undefined
-          }
-          onMoveDown={
-            index < widgets.length - 1
-              ? () => reorderWidget(index, index + 1)
-              : undefined
-          }
-          onRemove={() => removeWidget(widget.id)}
-        />
-      ))}
-    </div>
+            {widgetConfigs.map(({ key, name }) => (
+              <option key={key} value={key}>
+                {t(widgetName(key, name).zh, name)}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+      <div className="Settings-group">
+        {widgets.map((widget, index) => (
+          <Widget
+            key={widget.id}
+            plugin={widget}
+            onMoveUp={
+              index > 0 ? () => reorderWidget(index, index - 1) : undefined
+            }
+            onMoveDown={
+              index < widgets.length - 1
+                ? () => reorderWidget(index, index + 1)
+                : undefined
+            }
+            onRemove={() => removeWidget(widget.id)}
+          />
+        ))}
+      </div>
+    </section>
   );
 };
-
 export default Widgets;

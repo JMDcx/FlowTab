@@ -1,129 +1,249 @@
-@use "sass:color"
-
 .Settings
-    h1
-        margin: 2rem 0
+    .Settings-content
+        padding: 0 var(--pad) 24px
+        scroll-padding-block: 16px
+        section
+            margin: 0 0 clamp(16px,3.1vh,26px)
+            &:nth-child(2)
+                --i: 2
+            &:nth-child(3)
+                --i: 4
+            &:nth-child(4)
+                --i: 6
+                margin-bottom: 0
+        h3
+            color: var(--secondary)
+            font-size: 14px
+            font-weight: 550
+            margin: 0 0 9px 3px
+            line-height: 23px
 
-        svg
-            fill: #3498db
-            width: 100%
+        .Settings-group
+            background: var(--tint)
+            border-radius: 15px
+            padding: 0 15px
+            > * + *
+                border-top: 1px solid var(--line)
 
-    h2, h3, h4
-        color: #212121
+        .Settings-heading
+            display: flex
+            align-items: center
+            justify-content: space-between
+            margin: 0 0 9px
+            h3
+                margin-bottom: 0
 
-    h2, h3
-        margin-bottom: 0
+        .Settings-add
+            display: flex
+            gap: 4px
+            align-items: center
+            position: relative
+            font-size: 13px
+            font-weight: 550
+            color: var(--accent)
+            padding: 3px 7px
+            border-radius: 7px
+            transition: background-color .2s
+            i
+                font-size: 15px
+                transition: rotate .32s var(--ease)
+            select
+                cursor: pointer
+                position: absolute
+                inset: 0
+                opacity: 0
+                min-height: 0
+                height: 100%
+                padding: 0
+                margin: 0
+            &:hover, &:focus-within
+                background: var(--selected)
+                i
+                    rotate: 90deg
 
-    .plane
-        border-radius: 0 1rem 1rem 0
-        box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.25)
-        background-color: white
-        max-width: 100%
-        height: 100%
-        overflow-y: auto
-        padding: 0 1rem
-        position: absolute
-        width: 330px
-        transition: transform 0.15s ease-out
+        .Settings-system label
+            display: flex
+            align-items: center
+            min-height: 51px
+            gap: 11px
+            font-weight: 500
+            > i
+                color: var(--secondary)
+            select
+                margin-left: auto
+                max-width: 58%
+                border: 0
+                box-shadow: none
+                min-height: 34px
+                background-color: transparent
+                background-position: right 1px center
+                padding: 0 26px 0 4px
+                text-align: right
+                color: var(--secondary)
+                font-size: 14px
+                &:hover, &:focus
+                    color: var(--accent)
+                    background-color: rgba(255,255,255,.66)
 
-    label
-        display: block
-        margin: 1rem 0
+        .Settings-actions
+            display: flex
+            gap: 8px
+            button
+                flex: 1
+                min-height: 40px
+                color: var(--ink)
+                background-color: var(--tint)
+                &:hover
+                    color: var(--accent)
+                    background: var(--selected)
+                i
+                    font-size: 16px
+                    transition: transform .25s var(--spring)
+            .Settings-import:hover i
+                transform: translateY(-2px)
+            .Settings-export:hover i
+                transform: translateY(2px)
+            .Settings-reset
+                color: var(--danger)
+                background: transparent
+                &:hover
+                    background: #fceef0
+                    color: var(--danger)
+                    i
+                        transform: rotate(-45deg)
+        .info
+            margin: 12px 0 0 3px
+            line-height: 1.6
 
-        &:last-child
-            margin-bottom: 0
-
-    label + .info
-        font-size: 0.9em
-        margin-top: -0.75rem
-
-    input[type=email],
-    input[type=file],
-    input[type=number],
-    input[type=text],
-    input[type=time],
-    input[type=url],
-    textarea,
-    select
-        border: 1px solid #bdc3c7
-        border-radius: 0.2em
-        color: inherit
-        display: block
-        margin: 0.5em 0
-        padding: 0.5em
+    .Disclosure-toggle
         width: 100%
-        overflow: hidden
-
-        &.primary
-            background-color: #ecf0f1
-            border: 0.25em solid #ecf0f1
-
-        & + .input--error
-            display: none
-
-        &:invalid + .input--error
-            display: block
-
-    input[type=radio],
-    input[type=checkbox]
-        margin-right: 0.5rem
-
-    input[type=color]
-        display: block
-
-    .button
-        border: 0
-        border-radius: 2em
-        color: white
-        cursor: pointer
-        display: inline-block
-        padding: 0.5em 1em
-        text-decoration: none
-        transition: background 0.25s ease-out
-        text-align: center
+        min-height: 52px
+        text-align: left
         font-weight: 500
-        &:disabled
-            background-color: #bdc3c7
-            cursor: default
+        font-size: 15px
+        justify-content: flex-start
+        gap: 11px
+        padding: 0
+        transition: color .18s
+        i
+            color: var(--secondary)
+            transition: color .2s, rotate .32s var(--ease)
+            &:last-child
+                font-size: 16px
+        span
+            margin-right: auto
+        small
+            font-size: 14px
+            max-width: 48%
+            white-space: nowrap
+            overflow: hidden
+            text-overflow: ellipsis
+        &[aria-expanded=true], &:hover
+            color: var(--accent)
+            background: transparent
+            i
+                color: var(--accent)
+        &[aria-expanded=true] i:last-child
+            rotate: 180deg
 
-        &--primary
-            background-color: #3498db
+    .Disclosure-fold
+        display: grid
+        grid-template-rows: 0fr
+        transition: grid-template-rows .31s var(--ease), opacity .2s
+        opacity: 0
+        &[aria-hidden=false]
+            grid-template-rows: 1fr
+            opacity: 1
+        > div
+            min-height: 0
+            overflow: hidden
+
+    .Disclosure-body
+        padding: 4px 3px 16px
+        color: #293f50
+        > .Disclosure
+            border-top: 1px solid var(--line)
+            &:first-of-type
+                margin-top: 14px
+            .Disclosure-toggle
+                min-height: 44px
+                font-size: 14px
+                i
+                    font-size: 15px
+            .Disclosure-body
+                padding: 4px 4px 12px
+        label
+            display: block
+            font-weight: 500
+            margin: 0 0 16px
+            &:last-child
+                margin-bottom: 0
+            > input:not([type=radio],[type=checkbox]), > textarea, > select
+                margin-top: 7px
+            &:has(> input[type=radio])
+                font-weight: 400
+                cursor: pointer
+                margin-bottom: 11px
+            &:has(> input[type=color])
+                display: flex
+                align-items: center
+                justify-content: space-between
+                > input
+                    margin-top: 0
+
+        input[type=file]
+            width: 100%
+            font-size: 13px
+            &::file-selector-button
+                cursor: pointer
+                height: 34px
+                margin-right: 10px
+                color: var(--accent)
+                background: white
+                border: 1px solid var(--line)
+                border-radius: 10px
+                padding: 0 12px
+
+        .input--error
+            color: var(--danger)
+        :valid + .input--error
+            display: none
+        .settings
+            margin: 0 0 18px
+            p
+                line-height: 1.55
+        .LinksSettings label
+            margin-block: 18px
+        .LinksSettings-grid label
+            margin: 0
+        .LinksSettings button
+            background: white
+        .UnsplashSettings > label:first-child span button
+            color: var(--accent)
+            margin-top: -3px
+            padding: 3px
+        .UnsplashSettings > label:last-child
+            margin-bottom: 17px
+
+    .button--icon, .button
+        padding: 8px
+        border-radius: 9px
+        cursor: pointer
+        &:not(.button--primary)
+            background-color: white
+            color: var(--secondary)
             &:hover
-                background: color.adjust(#3498db, $lightness: -10%)
-            &:active
-                background: color.adjust(#3498db, $lightness: -20%)
+                color: var(--accent)
+                background-color: var(--selected)
 
-        &--secondary
-            background: color.adjust(#bdc3c7, $lightness: -20%)
-            &:hover
-                background: color.adjust(#bdc3c7, $lightness: -30%)
-            &:active
-                background: color.adjust(#bdc3c7, $lightness: -40%)
-
-    hr
-        border: 1px solid #ecf0f1
-        margin: 1rem 0
-
-.button--icon
-    background-color: #ecf0f1
-    border: none
-    border-radius: 1em
-    display: inline-block
-    padding: 0.5em
-    line-height: 1
-    height: 2em
-    width: 2em
-    color: black
-    cursor: pointer
-    transition: background-color 0.25s ease-out
-
-    &:hover
-        background-color: #bdc3c7 !important
-
-    &.button--primary
-        background-color: #3498db !important
-        color: white
-        padding: 0.5em
-
-        &:hover
-            background-color: color.adjust(#3498db, $lightness: -20%) !important
+    @media (max-width: 350px)
+        .Disclosure-toggle
+            gap: 7px
+            font-size: 14px
+            small
+                font-size: 13px
+                max-width: 43%
+        .Settings-content .Settings-group
+            padding: 0 12px
+        .Settings-content .Settings-system select
+            max-width: 52%

@@ -1,3 +1,4 @@
+import { useLabels } from "../../../hooks/useLabels";
 import React from "react";
 import { useToggle } from "../../../hooks";
 import { Icon } from "../../../views/shared";
@@ -12,6 +13,7 @@ type Props = {
 };
 
 const GeocodeInput: React.FC<Props> = ({ onChange }) => {
+  const t = useLabels();
   const [query, setQuery] = React.useState("");
 
   const handleGeocode = (event: React.FormEvent) => {
@@ -26,13 +28,15 @@ const GeocodeInput: React.FC<Props> = ({ onChange }) => {
   return (
     <form onSubmit={handleGeocode}>
       <div className="grid" style={{ gridTemplateColumns: "1fr auto" }}>
-        <label htmlFor="LocationInput__query">Search for city</label>
+        <label htmlFor="LocationInput__query">
+          {t("搜索城市", "Search for city")}
+        </label>
 
         <div />
 
         <input
           id="LocationInput__query"
-          placeholder="City or location"
+          placeholder={t("城市或地点", "City or location")}
           type="text"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
@@ -53,6 +57,7 @@ const CoordinateInput: React.FC<Props> = ({
   longitude,
   onChange,
 }) => {
+  const t = useLabels();
   const handleLocate = () => {
     requestLocation()
       .then(onChange)
@@ -69,9 +74,11 @@ const CoordinateInput: React.FC<Props> = ({
             : "1fr 1fr",
         }}
       >
-        <label htmlFor="LocationInput__latitude">Latitude</label>
+        <label htmlFor="LocationInput__latitude">{t("纬度", "Latitude")}</label>
 
-        <label htmlFor="LocationInput__longitude">Longitude</label>
+        <label htmlFor="LocationInput__longitude">
+          {t("经度", "Longitude")}
+        </label>
 
         {geolocationAvailable && <div />}
 
@@ -107,6 +114,7 @@ const CoordinateInput: React.FC<Props> = ({
 };
 
 const LocationInput: React.FC<Props> = ({ onChange, ...props }) => {
+  const t = useLabels();
   const hasCoordinates = props.longitude && props.latitude;
   const [lookUp, toggleLookUp] = useToggle(!hasCoordinates);
 
@@ -124,7 +132,9 @@ const LocationInput: React.FC<Props> = ({ onChange, ...props }) => {
       )}
 
       <a onClick={toggleLookUp}>
-        {lookUp ? "Enter coordinates" : "Search for city"}
+        {lookUp
+          ? t("输入经纬度", "Enter coordinates")
+          : t("搜索城市", "Search for city")}
       </a>
     </div>
   );

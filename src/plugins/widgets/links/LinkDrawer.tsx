@@ -1,5 +1,5 @@
-import React, { useLayoutEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
+import React, { useState } from "react";
+import SideSheet from "../../../views/shared/SideSheet";
 import { Icon } from "../../../views/shared";
 import {
   asLink,
@@ -15,7 +15,7 @@ import LinkEditor from "./LinkEditorModal";
 import LinksSettings from "./LinksSettings";
 import SiteIcon from "./SiteIcon";
 import type { Data, Link } from "./types";
-import { useLabels } from "./useLabels";
+import { useLabels } from "../../../hooks/useLabels";
 import "./LinkDrawer.sass";
 
 export type Panel = "library" | "custom" | "layout" | number;
@@ -52,7 +52,6 @@ const LinkDrawer: React.FC<Props> = ({
   onAdd,
 }) => {
   const t = useLabels();
-  const dialog = useRef<HTMLDialogElement>(null);
   const [group, setGroup] = useState<Group>("popular");
   const [query, setQuery] = useState("");
   const [customUrl, setCustomUrl] = useState("");
@@ -77,199 +76,217 @@ const LinkDrawer: React.FC<Props> = ({
     );
   };
 
-  useLayoutEffect(() => {
-    const el = dialog.current!;
-    el.showModal();
-    return () => el.close();
-  }, []);
+  const categories = Object.keys(groups) as Group[];
+  const activeGroup = categories.indexOf(group);
 
   const tabs = [
-    ["library", "plus-square", t("添加网站", "Add site")],
+    ["library", "compass", t("网站库", "Sites")],
     ["custom", "edit-3", t("自定义", "Custom")],
     ["layout", "grid", t("布局", "Layout")],
   ] as const;
 
-  return createPortal(
-    <dialog
-      ref={dialog}
+  return (
+    <SideSheet
       className="LinkDrawer"
-      aria-label={
-        editing
-          ? t("编辑图标", "Edit shortcut")
-          : t("管理导航", "Manage shortcuts")
+      side="right"
+      title={
+        editing ? t("编辑图标", "Edit shortcut") : t("快捷导航", "Shortcuts")
       }
-      onCancel={(e) => {
-        e.preventDefault();
-        onClose();
-      }}
-      onKeyDown={(e) => e.stopPropagation()}
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
+      onClose={onClose}
     >
-      <div className="LinkDrawer-panel">
-        <button
-          type="button"
-          className="LinkDrawer-close"
-          aria-label={t("关闭", "Close")}
-          onClick={onClose}
-        >
-          <Icon name="x" />
-        </button>
-        <header>
-          {editing ? (
-            <h2>{t("编辑图标", "Edit shortcut")}</h2>
-          ) : (
-            tabs.map(([id, icon, title]) => (
-              <button
-                type="button"
-                key={id}
-                aria-pressed={panel === id}
-                onClick={() => {
-                  setPanel(id);
-                  setStatus("");
-                  setCustomUrl("");
-                }}
-              >
-                <Icon name={icon} />
-                {title}
-              </button>
-            ))
+      {(dismiss) => (
+        <>
+          {!editing && (
+            <header
+              className="LinkDrawer-tabs"
+              style={
+                {
+                  "--tab": tabs.findIndex(([id]) => id === panel),
+                } as React.CSSProperties
+              }
+            >
+              {tabs.map(([id, icon, title]) => (
+                <button
+                  type="button"
+                  key={id}
+                  aria-pressed={panel === id}
+                  onClick={() => {
+                    setPanel(id);
+                    setStatus("");
+                    setCustomUrl("");
+                  }}
+                >
+                  <Icon name={icon} />
+                  {title}
+                </button>
+              ))}
+            </header>
           )}
-        </header>
-        {panel === "library" ? (
-          <>
-            <div className="LinkDrawer-search">
-              <Icon name="search" />
-              <input
-                autoFocus
-                type="search"
-                value={query}
-                aria-label={t("搜索网站", "Search sites")}
-                placeholder={t(
-                  "搜索网站或粘贴网址",
-                  "Search sites or paste a URL",
-                )}
-                onChange={(e) => {
-                  setQuery(e.target.value);
-                  setStatus("");
-                }}
-              />
-            </div>
-            <div className="LinkDrawer-catalog">
-              <nav aria-label={t("网站分类", "Categories")}>
-                {(Object.keys(groups) as Group[]).map((key) => (
-                  <button
-                    key={key}
-                    type="button"
-                    aria-pressed={group === key && !term}
-                    onClick={() => {
-                      setGroup(key);
-                      setQuery("");
-                      setStatus("");
-                    }}
+          {panel === "library" ? (
+            <>
+              <div className="LinkDrawer-search Sheet-row">
+                <Icon name="search" />
+                <input
+                  autoFocus
+                  data-initial-focus
+                  type="search"
+                  value={query}
+                  aria-label={t("搜索网站", "Search sites")}
+                  placeholder={t(
+                    "搜索网站或粘贴网址",
+                    "Search sites or paste a URL",
+                  )}
+                  onChange={(e) => {
+                    setQuery(e.target.value);
+                    setStatus("");
+                  }}
+                />
+              </div>
+              <div className="LinkDrawer-catalog">
+                {!term && (
+                  <nav
+                    aria-label={t("网站分类", "Categories")}
+                    style={
+                      {
+                        "--x": activeGroup % 5,
+                        "--y": Math.floor(activeGroup / 5),
+                      } as React.CSSProperties
+                    }
                   >
-                    <Icon name={groupIcons[key]} />
-                    {t(groups[key][0], groups[key][1])}
-                  </button>
-                ))}
-              </nav>
-              <section key={term || group} className="LinkDrawer-list">
-                {!term && group === "popular" && available.size > 1 && (
-                  <button
-                    type="button"
-                    className="primary"
-                    onClick={() => add(Array.from(available, asLink))}
-                  >
-                    {t("一键补齐常用网站", "Add missing favorites")} (
-                    {available.size})
-                  </button>
+                    {categories.map((key) => (
+                      <button
+                        key={key}
+                        type="button"
+                        aria-pressed={group === key && !term}
+                        onClick={() => {
+                          setGroup(key);
+                          setQuery("");
+                          setStatus("");
+                        }}
+                      >
+                        <Icon name={groupIcons[key]} />
+                        {t(groups[key][0], groups[key][1])}
+                      </button>
+                    ))}
+                  </nav>
                 )}
-                {choices.map((site) => (
-                  <article key={site.url}>
-                    <SiteIcon link={site} />
-                    <div>
-                      <strong>{site.name}</strong>
-                      <small>{site.host}</small>
-                    </div>
+                <section key={term || group} className="LinkDrawer-list">
+                  <h3>
+                    <span>
+                      {term
+                        ? t("搜索结果", "Results")
+                        : t(groups[group][0], groups[group][1])}
+                    </span>
+                    <small>{choices.length}</small>
+                  </h3>
+                  {!term && group === "popular" && available.size > 1 && (
                     <button
                       type="button"
-                      disabled={!available.has(site)}
-                      aria-label={
-                        (available.has(site)
-                          ? t("添加 ", "Add ")
-                          : t("已添加 ", "Already added ")) + site.name
-                      }
-                      onClick={() => add([asLink(site)])}
+                      className="primary Sheet-row"
+                      onClick={() => add(Array.from(available, asLink))}
                     >
-                      {available.has(site) ? (
-                        t("添加", "Add")
-                      ) : (
-                        <>
-                          <Icon name="check" />
-                          {t("已添加", "Added")}
-                        </>
+                      {t("一键补齐常用网站", "Add missing favorites")} (
+                      {available.size})
+                    </button>
+                  )}
+                  {choices.map((site, i) => (
+                    <article
+                      key={site.url}
+                      className="Sheet-row"
+                      style={{ "--i": i } as React.CSSProperties}
+                    >
+                      <SiteIcon link={site} />
+                      <div>
+                        <strong>{site.name}</strong>
+                        <small>{site.host}</small>
+                      </div>
+                      <button
+                        type="button"
+                        disabled={!available.has(site)}
+                        aria-label={
+                          (available.has(site)
+                            ? t("添加 ", "Add ")
+                            : t("已添加 ", "Already added ")) + site.name
+                        }
+                        onClick={() => add([asLink(site)])}
+                      >
+                        {available.has(site) ? (
+                          <span key="add">
+                            <Icon name="plus" />
+                            {t("添加", "Add")}
+                          </span>
+                        ) : (
+                          <span key="added">
+                            <Icon name="check" />
+                            {t("已添加", "Added")}
+                          </span>
+                        )}
+                      </button>
+                    </article>
+                  ))}
+                  {term && (
+                    <div className="LinkDrawer-custom">
+                      {!choices.length && (
+                        <p>{t("没有匹配的网站", "No sites found")}</p>
                       )}
-                    </button>
-                  </article>
-                ))}
-                {term && (
-                  <div className="LinkDrawer-custom">
-                    {!choices.length && (
-                      <p>{t("没有匹配的网站", "No sites found")}</p>
-                    )}
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setCustomUrl(
-                          parseAddress(query)?.hostname.includes(".")
-                            ? query
-                            : "",
-                        );
-                        setPanel("custom");
-                      }}
-                    >
-                      <Icon name="plus" />
-                      {t("自定义网站", "Custom site")}
-                    </button>
-                  </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setCustomUrl(
+                            parseAddress(query)?.hostname.includes(".")
+                              ? query
+                              : "",
+                          );
+                          setPanel("custom");
+                        }}
+                      >
+                        <Icon name="plus" />
+                        {t("自定义网站", "Custom site")}
+                      </button>
+                    </div>
+                  )}
+                </section>
+              </div>
+              <footer role="status">
+                {status ? (
+                  <span key={status}>
+                    <Icon name="check-circle" />
+                    {status}
+                  </span>
+                ) : (
+                  t(
+                    "右键编辑图标，拖动图标可排序。",
+                    "Right-click to edit. Drag shortcuts to reorder.",
+                  )
                 )}
-              </section>
+              </footer>
+            </>
+          ) : panel === "layout" ? (
+            <div className="LinkDrawer-scroll Sheet-scroll Sheet-row">
+              <LinksSettings data={data} setData={setData} />
             </div>
-            <footer role="status">
-              {status ||
-                t(
-                  "右键点击主页图标可编辑，拖动可排序。",
-                  "Right-click shortcuts to edit. Drag to reorder.",
-                )}
-            </footer>
-          </>
-        ) : panel === "layout" ? (
-          <div className="LinkDrawer-scroll">
-            <LinksSettings data={data} setData={setData} />
-          </div>
-        ) : (
-          <LinkEditor
-            key={panel}
-            initialValue={editing ? data.links[panel] : undefined}
-            initialUrl={customUrl}
-            radius={data.iconRadius ?? 50}
-            onClose={onClose}
-            onDelete={editing ? () => onDelete(panel) : undefined}
-            onSave={(link) => {
-              if (editing)
-                setData({
-                  ...data,
-                  links: data.links.map((v, i) => (i === panel ? link : v)),
-                });
-              else onAdd([link]);
-              onClose();
-            }}
-          />
-        )}
-      </div>
-    </dialog>,
-    document.body,
+          ) : (
+            <LinkEditor
+              key={panel}
+              initialValue={editing ? data.links[panel] : undefined}
+              initialUrl={customUrl}
+              radius={data.iconRadius ?? 50}
+              onClose={dismiss}
+              onDelete={editing ? () => onDelete(panel) : undefined}
+              onSave={(link) => {
+                if (editing)
+                  setData({
+                    ...data,
+                    links: data.links.map((v, i) => (i === panel ? link : v)),
+                  });
+                else onAdd([link]);
+                dismiss();
+              }}
+            />
+          )}
+        </>
+      )}
+    </SideSheet>
   );
 };
 

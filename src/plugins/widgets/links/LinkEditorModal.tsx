@@ -1,3 +1,4 @@
+import Slider from "../../../views/shared/Slider";
 import React, { useRef, useState } from "react";
 import { Icon } from "../../../views/shared";
 import { matchSite, parseAddress, searchSites } from "./catalog";
@@ -11,7 +12,7 @@ import {
 } from "./icons";
 import SiteIcon from "./SiteIcon";
 import type { IconSource, Link } from "./types";
-import { useLabels } from "./useLabels";
+import { useLabels } from "../../../hooks/useLabels";
 
 type Props = {
   initialValue?: Link;
@@ -61,7 +62,27 @@ const LinkEditor: React.FC<Props> = ({
   const [showMore, setShowMore] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const scroll = useRef<HTMLDivElement>(null);
   const source = sourceFor(draft);
+  React.useEffect(() => {
+    if (!selecting || !(showMore || source === "text" || source === "upload"))
+      return;
+    const el = scroll.current;
+    if (!el) return;
+    const target = el.querySelector<HTMLElement>(
+      ".LinkEditor-options, .LinkEditor-library",
+    );
+    if (!target) return;
+    const bottom =
+      target.getBoundingClientRect().bottom - el.getBoundingClientRect().bottom;
+    if (bottom > 0)
+      el.scrollBy({
+        top: bottom + 16,
+        behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+          ? "instant"
+          : "smooth",
+      });
+  }, [showMore, source, selecting]);
   const parsed = parseAddress(draft.url);
   const brand = matchSite(parsed);
   const name =
@@ -173,18 +194,36 @@ const LinkEditor: React.FC<Props> = ({
 
   return (
     <form className="LinkEditor" onSubmit={submit}>
-      <div className="LinkDrawer-scroll">
-        <div className="LinkEditor-body">
+      <div className="LinkDrawer-scroll Sheet-scroll" ref={scroll}>
+        <div className="LinkEditor-body Sheet-row" key={String(selecting)}>
+          <div className="LinkEditor-preview">
+            {parsed ? (
+              <SiteIcon link={preview} radius={radius} />
+            ) : (
+              <Icon name="globe" />
+            )}
+            <div>
+              <strong>{name || t("自定义网站", "Custom website")}</strong>
+              <small>
+                {parsed?.hostname ||
+                  t(
+                    "填写网址后可选择图标",
+                    "Enter an address to choose an icon",
+                  )}
+              </small>
+            </div>
+          </div>
           {!selecting || initialValue ? (
             <>
               <label>
                 {t("网站地址", "Website URL")}
                 <input
                   autoFocus
+                  data-initial-focus
                   value={draft.url}
                   inputMode="url"
                   onBlur={() => setConfirmedUrl(draft.url)}
-                  placeholder="https://example.com"
+                  placeholder="https://github.com"
                   onChange={(e) => {
                     const url = e.target.value;
                     setShowMore(false);
@@ -216,10 +255,7 @@ const LinkEditor: React.FC<Props> = ({
               onClick={() => setSelecting(false)}
             >
               <Icon name="chevron-left" />
-              <span>
-                {name}
-                <small>{draft.url}</small>
-              </span>
+              {t("修改网址与名称", "Edit address and name")}
             </button>
           )}
           {selecting && (
@@ -252,7 +288,7 @@ const LinkEditor: React.FC<Props> = ({
                     />
                   ) : (
                     <span className="LinkEditor-upload">
-                      <Icon name="plus" />
+                      <Icon name="upload" />
                     </span>
                   ),
                 )}
@@ -309,8 +345,7 @@ const LinkEditor: React.FC<Props> = ({
                   <label>
                     {t("字体大小", "Type size")}{" "}
                     <output>{draft.iconFontSize ?? 38}%</output>
-                    <input
-                      type="range"
+                    <Slider
                       min={20}
                       max={56}
                       value={draft.iconFontSize ?? 38}
@@ -348,8 +383,7 @@ const LinkEditor: React.FC<Props> = ({
                         {i === 0
                           ? t("水平裁切", "Horizontal crop")
                           : t("垂直裁切", "Vertical crop")}
-                        <input
-                          type="range"
+                        <Slider
                           min={0}
                           max={100}
                           value={draft[key] ?? 50}

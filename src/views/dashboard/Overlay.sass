@@ -1,33 +1,61 @@
-.Overlay
+.Dashboard .Overlay
     position: absolute
-    top: 0
-    left: 0
-    margin: 0.5rem
-    padding: 0.5rem
-    border-radius: 1.25rem
-    transition: all 0.25s ease-out
-    font-size: 1.1rem
+    top: var(--corner-inset)
+    left: var(--corner-inset)
+    display: flex
+    align-items: center
+    border-radius: 24px
+    background: rgba(15,40,62,.46)
+    box-shadow: 0 2px 12px rgba(8,34,55,.12)
+    border: 1px solid rgba(255,255,255,.26)
+    backdrop-filter: blur(14px)
+    transition: background-color .2s
+
+    button, span
+        width: 42px
+        height: 42px
+        display: grid
+        place-items: center
+        color: white
+        font-size: 18px
+        padding: 0
+        background: transparent
+        border: none
+        border-radius: 50%
+        transition: width .26s cubic-bezier(.2,.8,.3,1), opacity .2s, scale .16s, background-color .16s
+
+    i
+        display: flex
+    svg
+        filter: none
+        stroke-width: 1.8
+
+    button
+        cursor: pointer
+        &:hover, &:focus-visible
+            background: rgba(255,255,255,.15)
+        &:active
+            scale: .89
+
+    .Overlay-gear
+        font-size: 20px
+        i
+            transition: transform .46s cubic-bezier(.25,.85,.25,1.25)
+        &:is(:hover,:focus-visible) i
+            transform: rotate(54deg)
 
     .on-hover
+        width: 0
         opacity: 0
-        transition: all 0.25s ease-out
-
-    &:hover
-        opacity: 1
-        background-color: rgba(0, 0, 0, 0.65)
-
+        pointer-events: none
+        overflow: hidden
+    &:hover, &:focus-within
+        background: rgba(15,40,62,.68)
         .on-hover
             opacity: 1
+            width: 42px
+            pointer-events: auto
 
-        svg
-            color: #3498db
-            filter: none
-
-    a, span
-        margin: 0 0.25em
-
-    svg, i
-        transition: stroke 0.25s ease-out
-
-.light .Overlay:hover
-    background-color: rgba(255, 255, 255, 0.65)
+    @media (prefers-reduced-motion: reduce)
+        &, *
+            transition: none !important

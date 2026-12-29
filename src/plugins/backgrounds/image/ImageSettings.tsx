@@ -1,3 +1,4 @@
+import { useLabels } from "../../../hooks/useLabels";
 import React from "react";
 import { useObjectUrls } from "../../../hooks";
 import { IconButton, RemoveIcon } from "../../../views/shared";
@@ -5,6 +6,7 @@ import "./ImageSettings.sass";
 import { defaultCache, Props } from "./types";
 
 const ImageSettings: React.FC<Props> = ({ cache = defaultCache, setCache }) => {
+  const t = useLabels();
   const urls = useObjectUrls(cache);
 
   const addImages = (files: FileList) =>
@@ -35,7 +37,7 @@ const ImageSettings: React.FC<Props> = ({ cache = defaultCache, setCache }) => {
               <img src={url} />
               <IconButton
                 onClick={() => removeImage(index)}
-                title="Remove image"
+                title={t("移除图片", "Remove image")}
               >
                 <RemoveIcon />
               </IconButton>
@@ -44,10 +46,14 @@ const ImageSettings: React.FC<Props> = ({ cache = defaultCache, setCache }) => {
       </div>
 
       {largeImages && (
-        <p className="info">Large images may affect performance.</p>
+        <p className="info">
+          {t("大图可能影响性能。", "Large images may affect performance.")}
+        </p>
       )}
 
-      <p className="info">Images do not sync between devices.</p>
+      <p className="info">
+        {t("图片仅保存在本机。", "Images stay on this device.")}
+      </p>
     </div>
   );
 };

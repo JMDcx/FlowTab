@@ -1,6 +1,14 @@
-import React, { FC, useContext, useEffect, useRef, useState } from "react";
+import React, {
+  FC,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { createPortal } from "react-dom";
 import { UiContext } from "../../../contexts/ui";
+import Logo from "../../../views/shared/Logo";
 import { Icon } from "../../../views/shared";
 import { reorderLink } from "./actions";
 import { displayName, parseAddress } from "./catalog";
@@ -9,8 +17,9 @@ import LinkDrawer, { Panel } from "./LinkDrawer";
 import LinkTile from "./LinkTile";
 import { reducer } from "./reducer";
 import { Props, defaultData, Link } from "./types";
+import { usePageGestures } from "./usePageGestures";
 import { useGrid } from "./useGrid";
-import { useLabels } from "./useLabels";
+import { useLabels } from "../../../hooks/useLabels";
 import "./Links.sass";
 
 const Links: FC<Props> = ({ data = defaultData, setData }) => {
@@ -24,30 +33,30 @@ const Links: FC<Props> = ({ data = defaultData, setData }) => {
   const [anchor, setAnchor] = useState(0);
   const [dragOver, setDragOver] = useState<number>();
   const dragged = useRef<number>();
-  const lastWheel = useRef(-Infinity);
-  const wheelLocked = useRef(false);
-  const wheelDelta = useRef(0);
-  const touch = useRef<{ x: number; y: number }>();
   const { links } = data;
   const { capacity } = grid;
   const { page, pages, start } = getPage(links.length, capacity, anchor);
-  const [direction, setDirection] = useState(1);
   const [added, setAdded] = useState<number>();
   const current = links.slice(start, start + capacity);
   const addLabel = t("添加网站", "Add site");
 
-  function go(next: number) {
-    next = clamp(next, 0, pages - 1);
-    if (page === next) return;
-    setDirection(next > page ? 1 : -1);
-    setAnchor(next * capacity);
-    setAdded(undefined);
-  }
+  const navigate = useCallback(
+    (next: number) => {
+      setAnchor(next * capacity);
+      setAdded(undefined);
+    },
+    [capacity],
+  );
+  const { track, neighbor, go } = usePageGestures(
+    page,
+    pages,
+    !settings && !errors && panel === null,
+    navigate,
+  );
 
   function append(items: Link[]) {
     if (!items.length) return;
     setData({ ...data, links: [...links, ...items] });
-    setDirection(1);
     setAdded(links.length);
     setAnchor(links.length + items.length - 1);
   }
@@ -142,41 +151,8 @@ const Links: FC<Props> = ({ data = defaultData, setData }) => {
       }
     }
 
-    function onWheel(event: WheelEvent) {
-      if (event.ctrlKey || event.metaKey || pages < 2 || !owns(event.target))
-        return;
-      const el = event.target as Element;
-      if (
-        (el.closest(".Widget") && !root.current?.contains(el)) ||
-        el.closest("textarea,select,input")
-      )
-        return;
-      const now = performance.now();
-      const sinceLast = now - lastWheel.current;
-      lastWheel.current = now;
-      // A trackpad fling emits many small events, including a long inertial tail.
-      if (sinceLast < 120 && wheelLocked.current) return;
-      if (sinceLast >= 120) {
-        wheelDelta.current = 0;
-        wheelLocked.current = false;
-      }
-      const delta =
-        Math.abs(event.deltaX) > Math.abs(event.deltaY)
-          ? event.deltaX
-          : event.deltaY;
-      if (Math.sign(wheelDelta.current) !== Math.sign(delta))
-        wheelDelta.current = 0;
-      wheelDelta.current += event.deltaMode ? delta * 40 : delta;
-      if (Math.abs(wheelDelta.current) < 28) return;
-      wheelLocked.current = true;
-      go(page + Math.sign(wheelDelta.current));
-    }
     window.addEventListener("keydown", onKey);
-    window.addEventListener("wheel", onWheel, { passive: true });
-    return () => {
-      window.removeEventListener("keydown", onKey);
-      window.removeEventListener("wheel", onWheel);
-    };
+    return () => window.removeEventListener("keydown", onKey);
   });
 
   const style = {
@@ -192,7 +168,6 @@ const Links: FC<Props> = ({ data = defaultData, setData }) => {
     "--label-size": grid.font + "px",
     "--label-gap": grid.labelGap + "px",
     "--pager-height": grid.pager + "px",
-    "--slide-from": direction * 16 + "%",
   } as React.CSSProperties;
 
   const firstDot = clamp(page - 3, 0, Math.max(0, pages - 7));
@@ -200,6 +175,81 @@ const Links: FC<Props> = ({ data = defaultData, setData }) => {
     setManaging(false);
     setPanel("library");
   };
+
+  function renderPage(n: number, side = 0) {
+    const active = side === 0;
+    const first = n * capacity;
+    const items = active ? current : links.slice(first, first + capacity);
+    return (
+      <div
+        key={n}
+        className="Links-page"
+        aria-hidden={!active || undefined}
+        ref={(el) => {
+          if (el) el.inert = !active;
+        }}
+        style={active ? undefined : { left: side * 100 + "%" }}
+      >
+        <div className="Links-grid">
+          {items.map((link, i) => {
+            const index = first + i;
+            return (
+              <div
+                key={index + ":" + link.url}
+                className={[
+                  "Links-cell",
+                  dragOver === index && "is-target",
+                  active && added !== undefined && index >= added && "is-new",
+                ]
+                  .filter(Boolean)
+                  .join(" ")}
+                onDragStart={(event) => {
+                  dragged.current = index;
+                  event.dataTransfer.effectAllowed = "move";
+                  event.dataTransfer.setData("text/plain", link.url);
+                }}
+                onDragOver={(event) => {
+                  if (dragged.current === undefined) return;
+                  event.preventDefault();
+                  setDragOver(index);
+                }}
+                onDrop={(event) => {
+                  event.preventDefault();
+                  move(index);
+                }}
+                onDragEnd={() => {
+                  dragged.current = undefined;
+                  setDragOver(undefined);
+                }}
+              >
+                <LinkTile
+                  link={link}
+                  radius={data.iconRadius ?? 50}
+                  managing={managing}
+                  openInNewTab={data.linkOpenStyle}
+                  onManage={() => setManaging(true)}
+                  onEdit={() => setPanel(index)}
+                  onDelete={() => remove(index)}
+                />
+              </div>
+            );
+          })}
+          {!links.length && (
+            <button
+              type="button"
+              className="LinkTile Links-empty"
+              onClick={open}
+            >
+              <span className="LinkTile-circle">
+                <Icon name="plus" />
+              </span>
+              <span className="LinkTile-label">{addLabel}</span>
+            </button>
+          )}
+        </div>
+      </div>
+    );
+  }
 
   return (
     <>
@@ -209,90 +259,19 @@ const Links: FC<Props> = ({ data = defaultData, setData }) => {
           "Links",
           managing && "Links--manage",
           data.hideNames && "Links--noNames",
-          panel !== null && "Links--panel",
         ]
           .filter(Boolean)
           .join(" ")}
         style={style}
         role="region"
         aria-label={t("快捷导航", "Quick links")}
-        onTouchStart={(event) => {
-          const point = event.touches[0];
-          touch.current =
-            event.touches.length === 1
-              ? { x: point.clientX, y: point.clientY }
-              : undefined;
-        }}
-        onTouchEnd={(event) => {
-          if (!touch.current) return;
-          const point = event.changedTouches[0];
-          const dx = point.clientX - touch.current.x;
-          if (
-            Math.abs(dx) > 45 &&
-            Math.abs(dx) > Math.abs(point.clientY - touch.current.y) * 1.5
-          )
-            go(page - Math.sign(dx));
-          touch.current = undefined;
-        }}
       >
         <div className="Links-stage">
-          <div className="Links-grid" key={page}>
-            {current.map((link, i) => {
-              const index = start + i;
-              return (
-                <div
-                  key={index + ":" + link.url}
-                  className={[
-                    "Links-cell",
-                    dragOver === index && "is-target",
-                    added !== undefined && index >= added && "is-new",
-                  ]
-                    .filter(Boolean)
-                    .join(" ")}
-                  draggable
-                  onDragStart={(event) => {
-                    dragged.current = index;
-                    event.dataTransfer.effectAllowed = "move";
-                    event.dataTransfer.setData("text/plain", link.url);
-                  }}
-                  onDragOver={(event) => {
-                    if (dragged.current === undefined) return;
-                    event.preventDefault();
-                    setDragOver(index);
-                  }}
-                  onDrop={(event) => {
-                    event.preventDefault();
-                    move(index);
-                  }}
-                  onDragEnd={() => {
-                    dragged.current = undefined;
-                    setDragOver(undefined);
-                  }}
-                >
-                  <LinkTile
-                    link={link}
-                    radius={data.iconRadius ?? 50}
-                    managing={managing}
-                    openInNewTab={data.linkOpenStyle}
-                    onManage={() => setManaging(true)}
-                    onEdit={() => setPanel(index)}
-                    onDelete={() => remove(index)}
-                  />
-                </div>
-              );
-            })}
-            {!links.length && (
-              <button
-                type="button"
-                className="LinkTile Links-empty"
-                onClick={open}
-              >
-                <span className="LinkTile-circle">
-                  <Icon name="plus" />
-                </span>
-                <span className="LinkTile-label">{addLabel}</span>
-              </button>
-            )}
+          <div className="Links-window">
+            <div className="Links-track" ref={track}>
+              {renderPage(page)}
+              {neighbor && renderPage(neighbor.page, neighbor.side)}
+            </div>
           </div>
         </div>
         <div className="Links-controls">
@@ -367,11 +346,12 @@ const Links: FC<Props> = ({ data = defaultData, setData }) => {
           <button
             type="button"
             className="Links-corner"
-            title={addLabel}
+            title={t("添加网站与调整布局", "Add sites and customize layout")}
+            aria-haspopup="dialog"
             aria-label={addLabel}
             onClick={open}
           >
-            <Icon name="plus" />
+            <Logo />
           </button>,
           document.body,
         )}

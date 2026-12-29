@@ -12,10 +12,12 @@
     @media (min-width: 1000px)
         &:is(.topCentre, .middleCentre, .bottomCentre)
             @media (prefers-reduced-motion: no-preference)
-                transition: translate .28s ease
+                transition: translate .32s cubic-bezier(.22,.8,.3,1)
 
-            &:has(.Links--panel)
+            body:has(.SideSheet--right[open]:not(.is-closing)) &
                 translate: -210px 0
+            body:has(.SideSheet--left[open]:not(.is-closing)) &
+                translate: 210px 0
 
     > .Widget:has(.Links)
         margin: 0
@@ -93,15 +95,38 @@
             border-radius: 6px
 
     .Links-stage
-        transition: transform .28s ease
+        transition: transform .32s cubic-bezier(.22,.8,.3,1)
+
+    .Links-window
+        position: relative
+        width: clamp(100%, 83.6vw, 130%)
+        left: 50%
+        transform: translateX(-50%)
+        overflow-x: clip
+
+    .Links-track
+        position: relative
+
+        &.is-dragging
+            cursor: grabbing
+            will-change: transform
+
+        &.is-dragging .Links-cell, &[data-sliding] .Links-cell
+            pointer-events: none
+
+    .Links-page[aria-hidden]
+        position: absolute
+        top: 0
+        width: 100%
 
     .Links-grid
+        width: calc(var(--columns) * var(--cell-width))
+        margin: auto
         display: grid
         grid-template-columns: repeat(var(--columns), minmax(0, 1fr))
         grid-template-rows: repeat(var(--rows), var(--cell-height))
         justify-items: center
         align-items: start
-        animation: Links-page .26s ease-out
 
     .Links-cell
         position: relative
@@ -249,39 +274,57 @@
         transform: scale(1.18)
 
     @media (min-width: 1000px)
-        &--panel .Links-stage
+        body:has(.SideSheet[open]:not(.is-closing)) & .Links-stage
             transform: scale(var(--panel-scale))
+
+html:has(.Links-pagination)
+    overscroll-behavior-x: none
+
+    .Dashboard
+        touch-action: pan-y pinch-zoom
 
 .Links-corner
     position: fixed
-    right: clamp(12px, 1.5vw, 32px)
-    top: clamp(12px, 2.74vh, 32px)
-    border: none
-    background: rgba(0,0,0,.26)
-    color: white
-    font-size: 23px
-    width: 40px
-    height: 40px
+    top: var(--corner-inset)
+    right: var(--corner-inset)
+    width: 44px
+    height: 44px
+    display: grid
+    place-items: center
+    border: 1px solid rgba(255,255,255,.32)
+    background: rgba(15,40,62,.6)
+    box-shadow: 0 2px 12px rgba(8,34,55,.17)
+    backdrop-filter: blur(14px)
     padding: 0
     border-radius: 50%
     cursor: pointer
-    display: grid
-    place-items: center
-    transition: background .18s
+    transition: transform .28s cubic-bezier(.2,1.55,.3,1), background .18s, box-shadow .22s
+
+    img
+        width: 29px
+        height: 29px
+        display: block
+        pointer-events: none
 
     &:hover, &:focus-visible
-        background: rgba(0,0,0,.5)
+        background: rgba(12,41,67,.84)
+        box-shadow: 0 4px 17px rgba(13,57,85,.24)
+        transform: scale(1.08)
+
+        img
+            animation: Dolphin-hop .56s cubic-bezier(.22,.7,.28,1)
+
+    &:active
+        transform: scale(.94)
 
     & ~ .Links-corner
         display: none
 
-@keyframes Links-page
-    from
-        opacity: .35
-        transform: translateX(var(--slide-from))
-    to
-        opacity: 1
-        transform: translateX(0)
+@keyframes Dolphin-hop
+    35%
+        transform: translate(-1px,-3px) rotate(-12deg)
+    72%
+        transform: translate(1px,1px) rotate(7deg)
 
 @keyframes Links-in
     from
@@ -298,6 +341,6 @@
         transform: rotate(1.8deg)
 
 @media (prefers-reduced-motion: reduce)
-    .Links *, .Links-corner
+    .Links *, .Links-corner, .Links-corner img
         animation: none !important
         transition: none !important

@@ -1,3 +1,4 @@
+import { useLabels } from "../../hooks/useLabels";
 import React from "react";
 import { WidgetPosition } from "../../db/state";
 import { Icon, IconButton } from "../shared";
@@ -47,22 +48,39 @@ type Props = {
   onChange: (value: WidgetPosition) => void;
 };
 
-const PositionInput: React.FC<Props> = ({ value, onChange }) => (
-  <div className="PositionInput">
-    <label>Position</label>
+const PositionInput: React.FC<Props> = ({ value, onChange }) => {
+  const t = useLabels();
+  return (
+    <div className="PositionInput">
+      <label>{t("位置", "Position")}</label>
 
-    <div className="grid">
-      {positions.map((position) => (
-        <IconButton
-          key={position.value}
-          onClick={() => onChange(position.value)}
-          primary={value === position.value}
-        >
-          <Icon name={position.icon} />
-        </IconButton>
-      ))}
+      <div className="grid">
+        {positions.map((position, i) => (
+          <IconButton
+            key={position.value}
+            title={t(
+              [
+                "左上",
+                "上方",
+                "右上",
+                "左侧",
+                "居中",
+                "右侧",
+                "左下",
+                "下方",
+                "右下",
+              ][i],
+              position.value,
+            )}
+            onClick={() => onChange(position.value)}
+            primary={value === position.value}
+          >
+            <Icon name={position.icon} />
+          </IconButton>
+        ))}
+      </div>
     </div>
-  </div>
-);
+  );
+};
 
 export default PositionInput;

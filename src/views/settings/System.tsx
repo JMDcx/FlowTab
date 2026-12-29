@@ -1,64 +1,37 @@
 import React from "react";
-import { FormattedMessage } from "react-intl";
 import { db } from "../../db/state";
 import { useKey } from "../../lib/db/react";
+import { useLabels } from "../../hooks/useLabels";
 import TimeZoneInput from "../shared/timeZone/TimeZoneInput";
+import { Icon } from "../shared";
 
 const System: React.FC = () => {
   const [locale, setLocale] = useKey(db, "locale");
   const [timeZone, setTimeZone] = useKey(db, "timeZone");
-
+  const t = useLabels();
   return (
-    <div>
-      <h2>
-        <FormattedMessage
-          id="settings"
-          defaultMessage="Settings"
-          description="Settings title"
-        />
-      </h2>
-
-      <label
-        style={{
-          alignItems: "center",
-          display: "grid",
-          gridGap: "0 0.5rem",
-          gridTemplateColumns: "1fr 2fr",
-          width: "100%",
-          margin: 0,
-        }}
-      >
-        <span>Language</span>
-        <select
-          value={locale}
-          onChange={(event) => setLocale(event.target.value)}
-        >
-          <option value="en" title="English (American)">
-            English
-          </option>
-          <option value="zh-CN" title="Simplified Chinese (China)">
-            中文（中国）
-          </option>
-          <option value="zh-TW" title="Traditional Chinese (Taiwan)">
-            中文（台灣）
-          </option>
-        </select>
-      </label>
-
-      <label
-        style={{
-          alignItems: "center",
-          display: "grid",
-          gridGap: "0 0.5rem",
-          gridTemplateColumns: "1fr 2fr",
-          width: "100%",
-          margin: 0,
-        }}
-      >
-        Time Zone
-        <TimeZoneInput timeZone={timeZone} onChange={setTimeZone} />
-      </label>
-    </div>
+    <section className="Settings-system Sheet-row">
+      <h3>{t("通用", "General")}</h3>
+      <div className="Settings-group">
+        <label>
+          <Icon name="globe" />
+          {t("语言", "Language")}
+          <select
+            value={locale === "zh" ? "zh-CN" : locale}
+            onChange={(e) => setLocale(e.target.value)}
+          >
+            <option value="en">English</option>
+            <option value="zh-CN">简体中文</option>
+            <option value="zh-TW">繁體中文</option>
+          </select>
+        </label>
+        <label>
+          <Icon name="map-pin" />
+          {t("时区", "Time zone")}
+          <TimeZoneInput timeZone={timeZone} onChange={setTimeZone} />
+        </label>
+      </div>
+    </section>
   );
 };
 

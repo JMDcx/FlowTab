@@ -53,14 +53,25 @@ const Overlay: React.FC = () => {
 
   return (
     <div className="Overlay">
-      <a onClick={toggleSettings} title={`${translated.settingsHint} (S)`}>
+      <button
+        type="button"
+        className="Overlay-gear"
+        aria-haspopup="dialog"
+        aria-label={translated.settingsHint}
+        onClick={toggleSettings}
+        title={`${translated.settingsHint} (S)`}
+      >
         <Icon name="settings" />
-      </a>
+      </button>
 
       {errors.length > 0 ? (
-        <a onClick={toggleErrors} title={translated.errorHint}>
+        <button
+          type="button"
+          onClick={toggleErrors}
+          title={translated.errorHint}
+        >
           <Icon name="alert-triangle" />
-        </a>
+        </button>
       ) : null}
 
       {pending > 0 ? (
@@ -69,22 +80,24 @@ const Overlay: React.FC = () => {
         </span>
       ) : null}
 
-      <a
+      <button
+        type="button"
         className={focus ? "" : "on-hover"}
         onClick={toggleFocus}
         title={`${translated.focusHint} (W)`}
       >
         <Icon name={focus ? "eye-off" : "eye"} />
-      </a>
+      </button>
 
       {handleToggleFullscreen ? (
-        <a
+        <button
+          type="button"
           className="on-hover"
           onClick={handleToggleFullscreen}
           title={`${translated.fullscreenHint} (F)`}
         >
           <Icon name={isFullscreen ? "minimize-2" : "maximize-2"} />
-        </a>
+        </button>
       ) : null}
     </div>
   );

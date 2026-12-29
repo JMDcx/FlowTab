@@ -1,21 +1,25 @@
 import React from "react";
-import { FormattedMessage } from "react-intl";
 import { UiContext } from "../../contexts/ui";
 import { exportStore, importStore, resetStore } from "../../db/action";
-import { useKeyPress } from "../../hooks";
-import Logo from "../shared/Logo";
+import { useLabels } from "../../hooks/useLabels";
+import SideSheet from "../shared/SideSheet";
+import { Icon } from "../shared";
 import Background from "./Background";
 import "./Settings.sass";
 import System from "./System";
 import Widgets from "./Widgets";
 
 const Settings: React.FC = () => {
+  const t = useLabels();
   const { toggleSettings } = React.useContext(UiContext);
 
   const handleReset = () => {
     if (
       confirm(
-        "Are you sure you want to delete all of your FlowTab settings? This cannot be undone.",
+        t(
+          "确定清除所有 FlowTab 设置和导航网址吗？此操作无法撤销。",
+          "Reset all FlowTab settings and shortcuts? This cannot be undone.",
+        ),
       )
     )
       resetStore();
@@ -42,6 +46,8 @@ const Settings: React.FC = () => {
     document.body.appendChild(input);
     input.style.display = "none";
     input.type = "file";
+    input.accept = ".json,application/json";
+    input.addEventListener("cancel", () => input.remove());
     input.addEventListener("change", function () {
       if (this.files) {
         const file = this.files[0];
@@ -53,9 +59,8 @@ const Settings: React.FC = () => {
               importStore(state);
             } catch (error) {
               alert(
-                `Invalid import file: ${
-                  error instanceof Error ? error.message : "Uknown error"
-                }`,
+                t("无法导入此文件。", "Invalid import file. ") +
+                  (error instanceof Error ? error.message : "Unknown error"),
               );
             }
           }
@@ -67,46 +72,54 @@ const Settings: React.FC = () => {
     input.click();
   };
 
-  useKeyPress(toggleSettings, ["Escape"]);
-
   return (
-    <div className="Settings">
-      <a onClick={toggleSettings} className="fullscreen" />
-
-      <div className="plane">
-        <Logo />
-
+    <SideSheet
+      side="left"
+      className="Settings"
+      title={t("FlowTab 设置", "FlowTab settings")}
+      onClose={toggleSettings}
+    >
+      <div className="Sheet-scroll Settings-content">
         <Background />
-
         <Widgets />
-
         <System />
-
-        <p style={{ marginBottom: "2rem" }}>
-          <a onClick={handleImport}>Import</a>,{" "}
-          <a onClick={handleExport}>export</a> or{" "}
-          <a onClick={handleReset}>reset</a> your settings
-        </p>
-        <p
-          style={{
-            marginTop: "-1rem",
-            marginBottom: "2rem",
-            maxWidth: "32rem",
-            textAlign: "center",
-          }}
-        >
-          This FlowTab build stores settings locally in your browser profile.
-          Use export and import to move your setup to another device or profile.
-        </p>
-
-        <FormattedMessage
-          id="settings.translationCredits"
-          description="Give yourself some credit :)"
-          defaultMessage=" "
-          tagName="p"
-        />
+        <section className="Settings-config Sheet-row">
+          <h3>{t("配置文件", "Configuration")}</h3>
+          <div className="Settings-actions">
+            <button
+              type="button"
+              className="Settings-import"
+              onClick={handleImport}
+            >
+              <Icon name="upload" />
+              {t("导入", "Import")}
+            </button>
+            <button
+              type="button"
+              className="Settings-export"
+              onClick={handleExport}
+            >
+              <Icon name="download" />
+              {t("导出", "Export")}
+            </button>
+            <button
+              type="button"
+              className="Settings-reset"
+              onClick={handleReset}
+            >
+              <Icon name="rotate-ccw" />
+              {t("重置", "Reset")}
+            </button>
+          </div>
+          <p className="info">
+            {t(
+              "设置保存在本机浏览器，可通过 JSON 文件迁移。",
+              "Settings are saved in this browser. Use a JSON file to move them to another device.",
+            )}
+          </p>
+        </section>
       </div>
-    </div>
+    </SideSheet>
   );
 };
 

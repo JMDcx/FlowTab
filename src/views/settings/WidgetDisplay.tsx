@@ -1,3 +1,5 @@
+import Slider from "../shared/Slider";
+import { useLabels } from "../../hooks/useLabels";
 import React from "react";
 import { WidgetDisplay as WidgetDisplayType } from "../../db/state";
 import PositionInput from "./PositionInput";
@@ -9,6 +11,7 @@ type Props = {
 };
 
 const WidgetDisplay: React.FC<Props> = ({ display, onChange }) => {
+  const t = useLabels();
   return (
     <div className="WidgetDisplay">
       <PositionInput
@@ -17,14 +20,14 @@ const WidgetDisplay: React.FC<Props> = ({ display, onChange }) => {
       />
 
       <label>
-        Size
+        {t("大小", "Size")}
+        <output>{display.fontSize ?? 24} px</output>
         <br />
-        <input
-          type="range"
-          value={display.fontSize}
-          min="2"
-          max="100"
-          step="2"
+        <Slider
+          value={display.fontSize ?? 24}
+          min={2}
+          max={100}
+          step={2}
           onChange={(event) =>
             onChange({ fontSize: Number(event.target.value) })
           }

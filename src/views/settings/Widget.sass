@@ -1,26 +1,31 @@
 .Settings .Widget
-    border: none
-    border-radius: 0.5rem
-    background: #ecf0f1
-    margin: 1em 0
-    padding: 1em
+    min-width: 0
+    .Widget-actions
+        display: flex
+        align-items: center
+        gap: 8px
+        border-top: 1px solid var(--line)
+        padding-top: 14px
+        button:last-child
+            padding: 7px
+            margin-left: auto
+            font-size: 13px
+            color: var(--danger)
+            &:hover
+                background-color: #fceef0
+            i
+                font-size: 15px
 
-    h4
-        margin: 0
-
-    .title--buttons
-        button
-            float: right
-            margin: -0.25em 0 0 0.5em
-
-        h4
-            cursor: pointer
-
-    .settings
-        margin: 1.5rem 0
-
-    p:last-child 
-        margin-bottom: 0
-
-    .button--icon
-        background-color: white
+    .WidgetDisplay
+        align-items: center
+        gap: 16px
+        grid-template-columns: auto minmax(0,1fr)
+        .PositionInput
+            label
+                margin-bottom: 8px
+            button
+                width: 32px
+                height: 32px
+                margin: 2px
+                i
+                    font-size: 16px

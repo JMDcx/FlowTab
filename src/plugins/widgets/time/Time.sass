@@ -6,12 +6,13 @@
         margin: 1rem 0
 
 .TimeSettings .ClockPicker
-    display: grid
-    grid-template-columns: repeat(3, minmax(0,1fr))
+    display: flex
+    flex-wrap: wrap
     gap: 7px
     margin: 0 0 18px
 
     button
+        flex: 1 1 29%
         display: block
         background: white
         color: var(--secondary)
@@ -49,4 +50,5 @@
         font-size: min(21px, 24cqw)
 
     @media (max-width: 360px)
-        grid-template-columns: repeat(2, minmax(0,1fr))
+        button
+            flex-basis: 40%

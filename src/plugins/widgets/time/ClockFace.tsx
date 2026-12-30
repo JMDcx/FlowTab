@@ -42,13 +42,12 @@ const MatrixDigit = ({ value }: { value: string }) => (
   </svg>
 );
 
-type Face = Exclude<ClockStyle, "classic">;
 const Digit = memo(function Digit({
   value,
   face,
 }: {
   value: string;
-  face: Face;
+  face: ClockStyle;
 }) {
   const previous = useRef(value);
   const old = previous.current;
@@ -127,7 +126,7 @@ const Dial = ({ second }: { second: number }) => (
   </svg>
 );
 
-const Separator = ({ face, second }: { face: Face; second?: number }) => {
+const Separator = ({ face, second }: { face: ClockStyle; second?: number }) => {
   if (face === "orbit" && second !== undefined) return <Dial second={second} />;
   if (face === "starlight")
     return (
@@ -157,16 +156,14 @@ export default function ClockFace({
         hour12,
         showMinutes,
         showSeconds,
-        clockStyle: face,
       }),
-    [locale, hour12, showMinutes, showSeconds, face],
+    [locale, hour12, showMinutes, showSeconds],
   );
   const { text, groups, period, periodFirst } = clockParts(
     formatter,
     time,
     showDayPeriod,
   );
-  if (face === "classic") return <>{text}</>;
   const badge = period && (
     <span className="ClockPeriod" dir="auto">
       {period}

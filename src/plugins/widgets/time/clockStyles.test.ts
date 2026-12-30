@@ -14,30 +14,24 @@ const digital = {
 const early = new Date(2026, 11, 30, 3, 5, 8);
 
 describe("digital clock faces", () => {
-  it("keeps the classic design for previous and unknown settings", () => {
-    expect(resolveStyle(undefined)).toBe("classic");
-    expect(resolveStyle("old-option")).toBe("classic");
+  it("offers exactly the five new designs, starting with Tide", () => {
+    expect(clockStyles.map(({ id }) => id)).toEqual([
+      "tide",
+      "starlight",
+      "flip",
+      "matrix",
+      "orbit",
+    ]);
     for (const style of clockStyles)
       expect(resolveStyle(style.id)).toBe(style.id);
   });
-  it("preserves classic formatting in the selected locale", () => {
-    const options = {
-      ...digital,
-      clockStyle: "classic" as const,
-      hour12: true,
-    };
-    const native = Intl.DateTimeFormat("en-US", {
-      hour: "numeric",
-      minute: "numeric",
-      hourCycle: "h12",
-    });
-    expect(clockFormatter("en-US", options).format(early)).toBe(
-      native.format(early),
-    );
+  it("uses Tide for new, legacy and unknown settings", () => {
+    for (const value of [undefined, "classic", "old-option"])
+      expect(resolveStyle(value)).toBe("tide");
   });
   it("shows midnight in the 00–23 cycle in all five custom designs", () => {
     const midnight = new Date(2026, 11, 30, 0, 0, 9);
-    for (const { id } of clockStyles.slice(1)) {
+    for (const { id } of clockStyles) {
       const formatter = clockFormatter("en-US", {
         ...digital,
         clockStyle: id,

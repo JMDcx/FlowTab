@@ -1,5 +1,4 @@
 export const clockStyles = [
-  { id: "classic", zh: "经典", en: "Classic" },
   { id: "tide", zh: "潮汐", en: "Tide" },
   { id: "starlight", zh: "星芒", en: "Starlight" },
   { id: "flip", zh: "翻页", en: "Flip" },
@@ -9,8 +8,10 @@ export const clockStyles = [
 
 export type ClockStyle = (typeof clockStyles)[number]["id"];
 
+export const defaultClockStyle: ClockStyle = "tide";
+
 export function resolveStyle(value: unknown): ClockStyle {
-  return clockStyles.find(({ id }) => id === value)?.id ?? "classic";
+  return clockStyles.find(({ id }) => id === value)?.id ?? defaultClockStyle;
 }
 
 export type DigitalOptions = {
@@ -23,17 +24,16 @@ export type DigitalOptions = {
 
 export function clockFormatter(
   locale: string,
-  { hour12, showMinutes, showSeconds, clockStyle }: DigitalOptions,
+  { hour12, showMinutes, showSeconds }: DigitalOptions,
 ) {
-  const classic = resolveStyle(clockStyle) === "classic";
   return Intl.DateTimeFormat(locale, {
-    hour: classic || hour12 ? "numeric" : "2-digit",
+    hour: hour12 ? "numeric" : "2-digit",
     hourCycle: hour12 ? "h12" : "h23",
     minute: showMinutes ? "numeric" : undefined,
     second: showSeconds ? "numeric" : undefined,
     // The custom glyphs and the dot grid are Latin digits. Keep the native
     // locale for labels, including the position of the day period.
-    numberingSystem: classic ? undefined : "latn",
+    numberingSystem: "latn",
   });
 }
 

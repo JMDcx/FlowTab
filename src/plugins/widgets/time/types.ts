@@ -1,5 +1,5 @@
 import { API } from "../../types";
-import type { ClockStyle } from "./clockStyles";
+import { ClockStyle, defaultClockStyle } from "./clockStyles";
 
 type Data = {
   hour12: boolean;
@@ -17,6 +17,7 @@ export type Props = API<Data>;
 
 export const defaultData: Data = {
   mode: "digital",
+  clockStyle: defaultClockStyle,
   hour12: false,
   showDate: false,
   showMinutes: true,

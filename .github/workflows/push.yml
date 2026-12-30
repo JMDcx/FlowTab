@@ -1,39 +1,37 @@
 name: Push
 on: push
 
+permissions:
+  contents: read
+
 jobs:
   test:
     name: Run tests
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v2
-      - uses: actions/setup-node@v2
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
         with:
-          node-version: 16
+          node-version: 22
           cache: npm
       - run: npm ci
-      - run: npm test
+      - run: npm test -- --runInBand
   build:
-    name: Build ${{ matrix.build_target }}
+    name: Build ${{ matrix.target }}
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        build_target:
-          - chromium
-          - firefox
-          - web
+        target: [chrome-store, edge-store, firefox, web]
     steps:
-      - uses: actions/checkout@v2
-      - uses: actions/setup-node@v2
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
         with:
-          node-version: 16
+          node-version: 22
           cache: npm
       - run: npm ci
-      - run: npm run build:${{ matrix.build_target }}
-        env:
-          GIPHY_API_KEY: ${{ secrets.GIPHY_API_KEY }}
-          UNSPLASH_API_KEY: ${{ secrets.UNSPLASH_API_KEY }}
-      - uses: actions/upload-artifact@v3
+      - run: npm run build:${{ matrix.target }}
+      - uses: actions/upload-artifact@v6
         with:
-          name: tabliss-${{ matrix.build_target }}
-          path: dist/${{ matrix.build_target }}
+          name: flowtab-${{ matrix.target }}
+          path: dist/${{ matrix.target }}
+          if-no-files-found: error

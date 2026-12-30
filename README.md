@@ -1,39 +1,61 @@
-<p align="center" style="margin: 0;">
-  <img src="FlowTab_combine.png" alt="FlowTab" width="480" />
+<p align="center">
+  <img src="FlowTab_combine.png" alt="FlowTab" width="380" />
 </p>
 
-<p align="center" style="margin: 0.35rem 0 1rem;">
-  A simple, personalized New Tab page for Chrome and Edge that keeps your data stored locally.
+<p align="center">A new tab for Chrome and Edge with your shortcuts, a clock and a background you choose.</p>
+
+<p align="center">
+  <a href="https://chromewebstore.google.com/detail/flowtab/hcigghnapflgdnbbbfhpomnmoieejjmm">Chrome Web Store</a> ·
+  <a href="https://microsoftedge.microsoft.com/addons/detail/flowtab/hbfcimljjopfelcnkoecmljkjepokbmf">Microsoft Edge Add-ons</a> ·
+  <a href="https://github.com/JMDcx/FlowTab/releases/tag/v0.2.0">v0.2.0 downloads</a> ·
+  <a href="CHANGELOG.md">Changelog</a>
 </p>
 
-![FlowTab Screenshot](screenshot.png)
+![FlowTab with the Tide clock and a six-column grid of shortcuts over Spirit Island](screenshot.png)
 
-## Quick links
+## Make it yours
 
-New profiles start with 18 shortcuts. Existing lists, including empty lists, keep their contents and order.
-Select the dolphin in the top-right corner to search the catalog, add missing favorites, or create a custom shortcut.
-The **Layout** tab controls rows, columns, icon size, corner radius and labels. The grid adapts to the window.
+New profiles start with 18 shortcuts. Updating keeps your saved links in order, including an intentionally empty grid. FlowTab stores settings in your browser profile and works without an account.
 
-Right-click a shortcut to enter edit mode, then select an icon to change its name, address or artwork.
-Drag to reorder shortcuts or drop one on a page dot to move it to that page.
-Drag a gap between shortcuts to preview the adjacent page. Release a short drag to snap back, or drag farther to turn the page.
-A light two-finger swipe on a trackpad, a mouse wheel or the arrow keys switches pages. Swiping past the last page returns to the first.
-Use the gear in the top-left corner to manage widgets, backgrounds and local settings. The panels and page transitions respect reduced motion.
+| To do this | Start here |
+| --- | --- |
+| Add a shortcut | Select the dolphin in the top right. Search 133 built-in sites or open **Custom** to enter a URL. |
+| Change an icon | Right-click a shortcut to edit, then click its tile. Choose a brand, letters, an uploaded image or a website icon. |
+| Organize pages | Drag tiles to reorder them or drop a tile on a page dot. Drag an empty area to preview a page, then release to switch or snap back. Trackpad swipes, wheel gestures and arrow keys also turn pages. |
+| Adjust the grid | Open **Dolphin → Layout**. Set the row and column limits, icon size, corner radius and labels. Smaller windows automatically fit fewer tiles. |
+| Change the clock | Open **Settings → Widgets → Time**. Choose Tide, Starlight, Flip, Matrix or Orbit. Tide is the default. Analogue mode is still available. |
+| Change the background | Use **Settings → Background** for your own images, a gradient or Unsplash in a configured build. |
+| Move to another browser | Export a JSON backup from Settings, then import it in the other profile. Keep your original local background images separately. |
 
-See the [icon credits](target/shared/sites/NOTICE.txt) and the [privacy policy](PRIVACY.md#shortcut-icons) for details about local and online icons.
+Chrome uses your browser's default search engine. The Edge build offers a search provider setting.
 
-## Usage
+## Screenshots
 
-Install dependencies with `npm install` before running the following scripts.
+| Built-in sites | Clock styles |
+| --- | --- |
+| ![Find AI tools and add them to the grid](docs/screenshots/02-sites.png) | ![Preview five clock styles in Settings](docs/screenshots/03-clocks.png) |
+| **Layout controls** | **Edit a shortcut** |
+| ![Set two rows and five columns with rounded square icons](docs/screenshots/04-layout.png) | ![Create an icon with two letters](docs/screenshots/05-icons.png) |
 
-- `npm run dev[:target]` Local development server
-- `npm run build[:target]` Production build
+## Install a release ZIP
 
-To develop with external services you will additionally need to signup for your own API keys
-and enter them into your `.env` file. Get started by copying the example provided `cp .env.example .env`.
-Error reporting is disabled by default. If you want to enable Sentry for your own build, set `SENTRY_DSN` in `.env`.
+Download the ZIP for your browser from [Releases](https://github.com/JMDcx/FlowTab/releases) and extract it to a permanent folder. Open `chrome://extensions` or `edge://extensions`, enable **Developer mode**, choose **Load unpacked** and select the folder containing `manifest.json`. Use the same folder for later updates and click **Reload**. Store installs update through their respective stores.
 
-## Acknowledgements
+## Build locally
 
-FlowTab is based on the excellent [Tabliss](https://github.com/joelshepherd/tabliss) project.
-Many thanks to its original author and contributors for their work and inspiration.
+Use Node.js 22 and npm. Run `npm ci` once, then choose a target.
+
+| Command | Result |
+| --- | --- |
+| `npm run build:chrome-store` | Chrome extension in `dist/chrome-store/` |
+| `npm run build:edge-store` | Edge extension in `dist/edge-store/` |
+| `npm run dev:web` | Web development server |
+| `npm test -- --runInBand` | Compile and run the unit tests |
+
+The standalone GitHub packages use a gradient when no Unsplash client ID is configured. For a custom build, copy `.env.example` to `.env` and configure the optional services you use. Build-time client settings are visible in the compiled extension. Keep private credentials out of distributed packages. Sentry is disabled by default.
+
+## Privacy and credits
+
+The [privacy policy](PRIVACY.md) covers local storage, online icons and optional services. Built-in shortcuts and clock fonts are packaged locally.
+
+FlowTab is based on [Tabliss](https://github.com/joelshepherd/tabliss) by Joel Shepherd and contributors. See the [license](LICENSE.txt), [icon credits](target/shared/sites/NOTICE.txt) and [font licenses](target/shared/fonts). The example backgrounds are photographs by Sergey Pesterev on [Unsplash](https://unsplash.com/@sickle).

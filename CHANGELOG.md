@@ -3,6 +3,36 @@
 All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/).
 
+## [0.2.0](https://github.com/JMDcx/FlowTab/releases/tag/v0.2.0) - 2026-12-30
+
+### Added
+
+- A local catalog of 133 sites and 18 starter shortcuts for new profiles.
+- Five digital clock faces with locally bundled fonts and animated digit changes. Tide is the default. Starlight, Flip, Matrix and Orbit are available under Settings → Widgets → Time.
+- A shortcut editor with brand icons, custom lettering, image uploads and website icon choices.
+
+### Changed
+
+- The grid fits the available window and supports custom rows, columns, icon sizes, corner radii and labels.
+- Drag an empty area to preview adjacent pages or swipe with two fingers to switch. Tiles can also be moved between pages.
+- Redesigned the settings and shortcut panels. The translucent dolphin opens the site catalog and layout controls.
+- Existing link lists, including empty ones, keep their order. Legacy digital clocks use Tide. Analogue mode and JSON import and export remain available.
+
+### Fixed
+
+- Trackpad inertia no longer causes repeated page turns. Dragging an icon to reorder it stays separate from page gestures.
+- Automatic website icon requests omit the saved URL path, query and fragment. See the [privacy policy](PRIVACY.md#shortcut-icons).
+
+## [0.1.0](https://github.com/JMDcx/FlowTab/commit/e7a9219adffe4ec7ca89962cfaab531a97b5b161) - 2026-03-17
+
+- Initial FlowTab release with separate Chrome and Edge builds, local settings and JSON backups.
+
+---
+
+## Tabliss history
+
+The entries below are inherited from the upstream project.
+
 ## [Unreleased]
 
 ### Fixed

@@ -7,7 +7,7 @@
 <p align="center">
   <a href="https://chromewebstore.google.com/detail/flowtab/hcigghnapflgdnbbbfhpomnmoieejjmm">Chrome Web Store</a> ·
   <a href="https://microsoftedge.microsoft.com/addons/detail/flowtab/hbfcimljjopfelcnkoecmljkjepokbmf">Microsoft Edge Add-ons</a> ·
-  <a href="https://github.com/JMDcx/FlowTab/releases/tag/v0.2.0">v0.2.0 downloads</a> ·
+  <a href="https://github.com/JMDcx/FlowTab/releases/tag/v0.3.0">v0.3.0 downloads</a> ·
   <a href="CHANGELOG.md">Changelog</a>
 </p>
 
@@ -33,6 +33,8 @@ New profiles start with 18 shortcuts. Updating keeps your saved links in order, 
 Chrome uses your browser's default search engine. The Edge build offers a search provider setting.
 
 ## Screenshots
+
+![Eight sites grouped in a folder named Workspace](docs/screenshots/06-folders.png)
 
 | Built-in sites | Clock styles |
 | --- | --- |

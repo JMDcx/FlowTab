@@ -3,7 +3,7 @@
 All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/).
 
-## 0.3.0 (unreleased)
+## [0.3.0](https://github.com/JMDcx/FlowTab/releases/tag/v0.3.0) - 2027-01-01
 
 ### Added
 

@@ -2,17 +2,43 @@ import React from "react";
 import { Icon } from "../../../views/shared";
 import { displayName, parseAddress } from "./catalog";
 import SiteIcon from "./SiteIcon";
-import type { Link } from "./types";
+import type { Shortcut } from "./types";
+import { isFolder } from "./folders";
 import { useLabels } from "../../../hooks/useLabels";
 
+export const shortcutName = (item: Shortcut) =>
+  isFolder(item) ? item.name : displayName(item);
+
+export function ShortcutIcon({
+  item,
+  radius,
+}: {
+  item: Shortcut;
+  radius: number;
+}) {
+  if (!isFolder(item)) return <SiteIcon link={item} radius={radius} />;
+  return (
+    <span
+      className={"FolderIcon" + (item.children.length > 4 ? " is-dense" : "")}
+      style={{ borderRadius: radius + "%" }}
+      aria-hidden="true"
+    >
+      {item.children.slice(0, 9).map((child, i) => (
+        <SiteIcon key={i + ":" + child.url} link={child} radius={radius} />
+      ))}
+    </span>
+  );
+}
+
 type Props = {
-  link: Link;
+  link: Shortcut;
   radius: number;
   managing: boolean;
   openInNewTab: boolean;
   onManage: () => void;
   onEdit: () => void;
   onDelete: () => void;
+  onPress: React.PointerEventHandler<HTMLElement>;
 };
 
 const LinkTile: React.FC<Props> = ({
@@ -23,14 +49,16 @@ const LinkTile: React.FC<Props> = ({
   onManage,
   onEdit,
   onDelete,
+  onPress,
 }) => {
   const t = useLabels();
-  const name = displayName(link);
+  const name = shortcutName(link);
+  const folder = isFolder(link);
   const content = (
     <>
       <span className="LinkTile-circle">
-        <SiteIcon link={link} radius={radius} />
-        {managing && (
+        <ShortcutIcon item={link} radius={radius} />
+        {managing && !folder && (
           <span
             className="LinkTile-pencil"
             style={{ borderRadius: radius + "%" }}
@@ -42,54 +70,71 @@ const LinkTile: React.FC<Props> = ({
       <span className="LinkTile-label">{name}</span>
     </>
   );
-
-  if (managing)
+  const shared = {
+    className: "LinkTile" + (folder ? " LinkTile--folder" : ""),
+    draggable: false,
+    title: name,
+    onPointerDown: onPress,
+    onContextMenu: (event: React.MouseEvent) => {
+      event.preventDefault();
+      onManage();
+    },
+    onKeyDown: (event: React.KeyboardEvent) => {
+      if (event.key === "F2") {
+        event.preventDefault();
+        onManage();
+      }
+    },
+  };
+  if (!folder && !managing)
     return (
-      <>
-        <button
-          className="LinkTile"
-          draggable
-          type="button"
-          aria-label={t("编辑 ", "Edit ") + name}
-          title={name}
-          onClick={onEdit}
-          onContextMenu={(e) => e.preventDefault()}
-        >
-          {content}
-        </button>
-        <button
-          className="LinkTile-delete"
-          type="button"
-          aria-label={t("删除 ", "Remove ") + name}
-          onClick={onDelete}
-        >
-          <Icon name="x" />
-        </button>
-      </>
+      <a
+        {...shared}
+        href={parseAddress(link.url)?.href}
+        target={openInNewTab ? "_blank" : "_self"}
+        rel="noopener noreferrer"
+        aria-label={name}
+      >
+        {content}
+      </a>
     );
 
   return (
-    <a
-      className="LinkTile"
-      href={parseAddress(link.url)?.href}
-      draggable
-      target={openInNewTab ? "_blank" : "_self"}
-      rel="noopener noreferrer"
-      title={name}
-      aria-label={name}
-      onContextMenu={(event) => {
-        event.preventDefault();
-        onManage();
-      }}
-      onKeyDown={(event) => {
-        if (event.key === "F2") {
-          event.preventDefault();
-          onManage();
+    <>
+      <button
+        {...shared}
+        type="button"
+        aria-label={
+          folder
+            ? name +
+              t("，文件夹，", ", folder, ") +
+              link.children.length +
+              t(" 个网站", " sites")
+            : t("编辑 ", "Edit ") + name
         }
-      }}
-    >
-      {content}
-    </a>
+        aria-haspopup={folder ? "dialog" : undefined}
+        onClick={onEdit}
+      >
+        {content}
+      </button>
+      {managing && (
+        <button
+          className="LinkTile-delete"
+          type="button"
+          aria-label={
+            (folder ? t("解散 ", "Ungroup ") : t("删除 ", "Remove ")) + name
+          }
+          title={
+            folder
+              ? t("解散文件夹，保留网站", "Ungroup and keep sites")
+              : t("删除", "Remove")
+          }
+          onClick={onDelete}
+        >
+          <Icon name={folder ? "external-link" : "x"} />
+        </button>
+      )}
+    </>
   );
 };
 

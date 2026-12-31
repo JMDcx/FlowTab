@@ -3,6 +3,18 @@
 All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/).
 
+## 0.3.0 (unreleased)
+
+### Added
+
+- Drag a site onto another to create a folder. Rename it, reorder sites inside, move sites out or ungroup the folder while keeping its contents.
+- Hold a shortcut at the edge to turn pages during a drag. Dropping beyond the last page creates a new page. JSON backups include folders and manual page breaks.
+
+### Changed
+
+- Right-click or long-press to enter edit mode. Icons gently wiggle and slide aside during sorting. The system's reduced motion preference disables these animations.
+- The shortcut grid sits slightly lower on taller screens. Small windows keep the original clearance.
+
 ## [0.2.0](https://github.com/JMDcx/FlowTab/releases/tag/v0.2.0) - 2026-12-30
 
 ### Added

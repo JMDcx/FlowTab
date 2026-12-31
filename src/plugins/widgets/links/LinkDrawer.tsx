@@ -15,6 +15,7 @@ import LinkEditor from "./LinkEditorModal";
 import LinksSettings from "./LinksSettings";
 import SiteIcon from "./SiteIcon";
 import type { Data, Link } from "./types";
+import { isFolder } from "./folders";
 import { useLabels } from "../../../hooks/useLabels";
 import "./LinkDrawer.sass";
 
@@ -57,6 +58,7 @@ const LinkDrawer: React.FC<Props> = ({
   const [customUrl, setCustomUrl] = useState("");
   const [status, setStatus] = useState("");
   const editing = typeof panel === "number";
+  const entry = editing ? data.links[panel] : undefined;
   const term = query.trim().toLowerCase();
   const choices = term
     ? searchSites(term)
@@ -255,8 +257,8 @@ const LinkDrawer: React.FC<Props> = ({
                   </span>
                 ) : (
                   t(
-                    "右键编辑图标，拖动图标可排序。",
-                    "Right-click to edit. Drag shortcuts to reorder.",
+                    "右键编辑，拖到图标之间排序，重叠停留即可成组。",
+                    "Drag between sites to reorder. Hold over a site to group.",
                   )
                 )}
               </footer>
@@ -268,7 +270,7 @@ const LinkDrawer: React.FC<Props> = ({
           ) : (
             <LinkEditor
               key={panel}
-              initialValue={editing ? data.links[panel] : undefined}
+              initialValue={entry && !isFolder(entry) ? entry : undefined}
               initialUrl={customUrl}
               radius={data.iconRadius ?? 50}
               onClose={dismiss}

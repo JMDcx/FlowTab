@@ -20,6 +20,7 @@ export function usePageGestures(
   pages: number,
   enabled: boolean,
   onNavigate: (next: number) => void,
+  managing: boolean,
 ) {
   const track = useRef<HTMLDivElement>(null);
   const [neighbor, setNeighbor] = useState<Neighbor>();
@@ -37,7 +38,9 @@ export function usePageGestures(
     function owns(target: EventTarget | null) {
       if (
         !(target instanceof Element) ||
-        document.querySelector("dialog[open], .Modal-container")
+        document.querySelector(
+          "dialog[open], .Modal-container, .ShortcutFolder",
+        )
       )
         return false;
       if (
@@ -146,10 +149,10 @@ export function usePageGestures(
       )
         return;
       const el = event.target as Element;
-      // Actual shortcuts retain native drag-and-drop, including across page dots.
+      // A touch swipe can begin on a shortcut outside editing mode.
       if (
         el.closest("button, a, .Links-controls") &&
-        !(event.pointerType === "touch" && el.closest("a.LinkTile"))
+        !(event.pointerType === "touch" && el.closest(".LinkTile") && !managing)
       )
         return;
       drag = {
@@ -230,7 +233,7 @@ export function usePageGestures(
       jump.current = () => {};
       cancel();
     };
-  }, [enabled, page, pages, onNavigate]);
+  }, [enabled, page, pages, onNavigate, managing]);
 
   return { track, neighbor, go: (index: number) => jump.current(index) };
 }

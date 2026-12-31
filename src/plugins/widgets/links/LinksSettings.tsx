@@ -104,8 +104,8 @@ const LinksSettings: React.FC<Pick<Props, "data" | "setData">> = ({
       </button>
       <p>
         {t(
-          "右键进入编辑，拖动图标排序，拖到分页圆点可跨页移动。",
-          "Right-click to edit. Drag to reorder, or drop on a page dot to move across pages.",
+          "右键或长按进入编辑。拖到图标之间排序，停在图标中心可成组。拖至屏幕边缘可翻页，在最后一页向右拖可新建一页。",
+          "Right-click or hold to edit. Drag between sites to reorder, or hold over one to group. Pause at an edge to turn the page, or at the last right edge to start a new one.",
         )}
       </p>
     </div>

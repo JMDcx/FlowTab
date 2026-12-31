@@ -20,8 +20,11 @@ New profiles start with 18 shortcuts. Updating keeps your saved links in order, 
 | To do this | Start here |
 | --- | --- |
 | Add a shortcut | Select the dolphin in the top right. Search 133 built-in sites or open **Custom** to enter a URL. |
-| Change an icon | Right-click a shortcut to edit, then click its tile. Choose a brand, letters, an uploaded image or a website icon. |
-| Organize pages | Drag tiles to reorder them or drop a tile on a page dot. Drag an empty area to preview a page, then release to switch or snap back. Trackpad swipes, wheel gestures and arrow keys also turn pages. |
+| Change an icon | Right-click or hold a shortcut to enter edit mode, then click its tile. Choose a brand, letters, an uploaded image or a website icon. |
+| Arrange sites | Drag between icons to reorder. Pause at the left or right edge to change pages, or drop onto a page dot. Drag past the last page to create another one. Press **Esc** during a drag to cancel. |
+| Group sites | Hold one site over the center of another until the folder preview appears. Release to group them, or keep holding to open the folder. Click its title to rename it. |
+| Organize a folder | Drag sites within the folder or back out to the grid. Choose **Organize → Ungroup** to keep all its sites on the grid. A folder with one site left becomes a regular shortcut. |
+| Turn pages | Drag an empty area to preview a page, then release to switch or snap back. Trackpad swipes, wheel gestures and arrow keys also turn pages. |
 | Adjust the grid | Open **Dolphin → Layout**. Set the row and column limits, icon size, corner radius and labels. Smaller windows automatically fit fewer tiles. |
 | Change the clock | Open **Settings → Widgets → Time**. Choose Tide, Starlight, Flip, Matrix or Orbit. Tide is the default. Analogue mode is still available. |
 | Change the background | Use **Settings → Background** for your own images, a gradient or Unsplash in a configured build. |

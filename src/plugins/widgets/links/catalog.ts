@@ -1,4 +1,5 @@
-import type { Link } from "./types";
+import { flattenLinks } from "./folders";
+import type { Link, Shortcut } from "./types";
 
 export const groups = {
   popular: ["常用网站", "Favorites"],
@@ -603,7 +604,9 @@ export function destination(value: string) {
     : value;
 }
 
-export function missingSites(links: Link[], choices: Site[]) {
-  const existing = new Set(links.map((link) => destination(link.url)));
+export function missingSites(links: Shortcut[], choices: Site[]) {
+  const existing = new Set(
+    flattenLinks(links).map((link) => destination(link.url)),
+  );
   return choices.filter((site) => !existing.has(destination(site.url)));
 }

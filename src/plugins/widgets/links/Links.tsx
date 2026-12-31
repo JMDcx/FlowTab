@@ -10,13 +10,17 @@ import { createPortal } from "react-dom";
 import { UiContext } from "../../../contexts/ui";
 import Logo from "../../../views/shared/Logo";
 import { Icon } from "../../../views/shared";
-import { reorderLink } from "./actions";
-import { displayName, parseAddress } from "./catalog";
-import { clamp, getPage } from "./layout";
+import { isFolder, removeShortcut, type Source } from "./folders";
+import { pageStarts, applyMove, replaceRoot, ungroup } from "./pageGroups";
+import { tileOffset } from "./dragLayout";
+import { edgeWidth, position, useShortcutDrag } from "./useShortcutDrag";
+import ShortcutFolder from "./ShortcutFolder";
+import { useDropMotion } from "./useDropMotion";
+import { parseAddress } from "./catalog";
+import { clamp } from "./layout";
 import LinkDrawer, { Panel } from "./LinkDrawer";
-import LinkTile from "./LinkTile";
-import { reducer } from "./reducer";
-import { Props, defaultData, Link } from "./types";
+import LinkTile, { shortcutName, ShortcutIcon } from "./LinkTile";
+import { Props, defaultData, Link, Shortcut, Folder } from "./types";
 import { usePageGestures } from "./usePageGestures";
 import { useGrid } from "./useGrid";
 import { useLabels } from "../../../hooks/useLabels";
@@ -31,27 +35,95 @@ const Links: FC<Props> = ({ data = defaultData, setData }) => {
   const [panel, setPanel] = useState<Panel | null>(null);
   // Keep a link visible, not a stale page number, across resizes.
   const [anchor, setAnchor] = useState(0);
-  const [dragOver, setDragOver] = useState<number>();
-  const dragged = useRef<number>();
+  const tray = useRef<HTMLDivElement>(null);
+  const [folder, setFolder] = useState<number>();
   const { links } = data;
+  // A change in another tab can remove the currently open folder.
+  useEffect(() => {
+    if (folder !== undefined && (!links[folder] || !isFolder(links[folder]))) {
+      setFolder(undefined);
+      setPanel(null);
+    }
+  }, [links, folder]);
   const { capacity } = grid;
-  const { page, pages, start } = getPage(links.length, capacity, anchor);
+  const starts = React.useMemo(
+    () => pageStarts(data, capacity),
+    [data, capacity],
+  );
+  const activePage = starts.reduce((n, v, i) => (v <= anchor ? i : n), 0);
   const [added, setAdded] = useState<number>();
-  const current = links.slice(start, start + capacity);
+  const folderName = t("文件夹", "Folder");
   const addLabel = t("添加网站", "Add site");
-
-  const navigate = useCallback(
-    (next: number) => {
-      setAnchor(next * capacity);
+  const snapshot = useDropMotion(root, tray, links, starts[activePage], folder);
+  const { press, drag, ghost } = useShortcutDrag({
+    root,
+    tray,
+    data,
+    starts,
+    page: activePage,
+    grid,
+    managing,
+    folder,
+    onManage: () => setManaging(true),
+    onDrop: (from, to, opened) => {
+      const next = applyMove(data, capacity, from, to, folderName);
+      if (next.data !== data) {
+        const landing = next.data.links[next.anchor];
+        const item =
+          to.kind === "inside" && isFolder(landing)
+            ? landing.children[to.child]
+            : landing;
+        snapshot(
+          ghost.current,
+          item,
+          to.kind === "merge" ? to.index : undefined,
+        );
+        setData(next.data);
+      }
+      setFolder(opened ? next.anchor : undefined);
+      setAnchor(next.anchor);
       setAdded(undefined);
     },
-    [capacity],
+  });
+  const page = drag?.page ?? activePage;
+  const pages =
+    starts.length +
+    Number(!!drag && (links.length > 1 || drag.from.child !== undefined));
+  const start = starts[page] ?? links.length;
+  const current = links.slice(start, starts[page + 1]);
+  const openIndex = drag ? drag.tray : folder;
+  const selected = openIndex !== undefined ? links[openIndex] : undefined;
+  const opened = selected && isFolder(selected) ? selected : undefined;
+  const preview = drag?.merge !== undefined ? links[drag.merge] : undefined;
+  const merging: Folder | undefined =
+    preview && drag && !isFolder(drag.item)
+      ? {
+          name: isFolder(preview) ? preview.name : folderName,
+          children: [
+            ...(isFolder(preview) ? preview.children : [preview]),
+            drag.item,
+          ],
+        }
+      : undefined;
+  const displayFolder =
+    drag?.tray !== undefined && preview
+      ? isFolder(preview)
+        ? preview
+        : { name: folderName, children: [preview] }
+      : opened;
+  const navigate = useCallback(
+    (next: number) => {
+      setAnchor(starts[next] ?? 0);
+      setAdded(undefined);
+    },
+    [starts],
   );
   const { track, neighbor, go } = usePageGestures(
     page,
     pages,
-    !settings && !errors && panel === null,
+    !settings && !errors && panel === null && !drag && folder === undefined,
     navigate,
+    managing,
   );
 
   function append(items: Link[]) {
@@ -61,32 +133,46 @@ const Links: FC<Props> = ({ data = defaultData, setData }) => {
     setAnchor(links.length + items.length - 1);
   }
 
-  function remove(index: number) {
-    const label = displayName(links[index]);
-    if (
-      !window.confirm(
-        t(
-          "从导航中删除「" + label + "」？",
-          "Remove “" + label + "” from your shortcuts?",
-        ),
+  function remove(index: number, child?: number) {
+    const item = links[index];
+    const target =
+      child !== undefined && isFolder(item) ? item.children[child] : item;
+    const label = shortcutName(target);
+    if (isFolder(target)) {
+      if (
+        !window.confirm(
+          t(
+            "解散「" + label + "」并保留其中的网站？",
+            "Ungroup “" + label + "” and keep its sites?",
+          ),
+        )
       )
-    )
-      return;
+        return;
+      setData(ungroup(data, index));
+      setFolder(undefined);
+      setAnchor(index);
+    } else {
+      if (
+        !window.confirm(
+          t(
+            "从导航中删除「" + label + "」？",
+            "Remove “" + label + "” from your shortcuts?",
+          ),
+        )
+      )
+        return;
+      if (child === undefined) {
+        setData(replaceRoot(data, index, []));
+        setAnchor(Math.max(0, Math.min(start, links.length - 2)));
+        if (links.length === 1) setManaging(false);
+      } else {
+        const next = removeShortcut(links, { index, child });
+        setData({ ...data, links: next });
+        if (!isFolder(next[index])) setFolder(undefined);
+      }
+    }
     setAdded(undefined);
-    setData({ ...data, links: links.filter((_, i) => i !== index) });
-    setAnchor(Math.max(0, Math.min(start, links.length - 2)));
     setPanel(null);
-    if (links.length === 1) setManaging(false);
-  }
-
-  function move(to: number) {
-    const from = dragged.current;
-    setDragOver(undefined);
-    dragged.current = undefined;
-    if (from === undefined || from === to) return;
-    setData({ ...data, links: reducer(links, reorderLink(from, to)) });
-    setAnchor(to);
-    setAdded(undefined);
   }
 
   useEffect(() => {
@@ -94,7 +180,7 @@ const Links: FC<Props> = ({ data = defaultData, setData }) => {
     function dismiss(event: PointerEvent) {
       if (
         !(event.target as Element).closest(
-          ".LinkTile, .LinkTile-delete, .Links-controls, .Links-corner",
+          ".LinkTile, .LinkTile-delete, .Links-controls, .Links-corner, .ShortcutFolder",
         )
       )
         setManaging(false);
@@ -104,7 +190,8 @@ const Links: FC<Props> = ({ data = defaultData, setData }) => {
   }, [managing, panel]);
 
   useEffect(() => {
-    if (settings || errors || panel !== null) return;
+    if (settings || errors || panel !== null || drag || folder !== undefined)
+      return;
     function owns(target: EventTarget | null) {
       if (
         !(target instanceof Element) ||
@@ -143,6 +230,10 @@ const Links: FC<Props> = ({ data = defaultData, setData }) => {
         go(page + (event.key === "ArrowRight" ? 1 : -1));
       } else if (!managing && /^[1-9]$/.test(event.key)) {
         const link = current[Number(event.key) - 1];
+        if (link && isFolder(link)) {
+          setFolder(start + Number(event.key) - 1);
+          return;
+        }
         const url = link && parseAddress(link.url);
         if (url)
           data.linkOpenStyle
@@ -176,64 +267,105 @@ const Links: FC<Props> = ({ data = defaultData, setData }) => {
     setPanel("library");
   };
 
+  function renderTile(
+    item: Shortcut,
+    from: Source,
+    local: number,
+    cols: number,
+    active = true,
+  ) {
+    const { index, child } = from;
+    const inFolder = child !== undefined;
+    let origin = -1;
+    if (drag && active) {
+      if (inFolder && drag.from.index === index) origin = drag.from.child ?? -1;
+      if (!inFolder && drag.from.child === undefined && page === activePage)
+        origin = drag.from.index - start;
+    }
+    const gap = inFolder ? drag?.childGap : drag?.gap;
+    const target = active && !inFolder && drag?.merge === index;
+    const offset =
+      active && drag ? tileOffset(local, origin, gap, cols) : undefined;
+    const overflow =
+      active &&
+      drag &&
+      !inFolder &&
+      gap !== undefined &&
+      origin === -1 &&
+      local === capacity - 1;
+    return (
+      <div
+        key={local + ":" + (isFolder(item) ? "folder" : item.url)}
+        className={[
+          "Links-cell",
+          target && "is-target",
+          active &&
+            !inFolder &&
+            added !== undefined &&
+            index >= added &&
+            !drag &&
+            "is-new",
+        ]
+          .filter(Boolean)
+          .join(" ")}
+        style={
+          overflow ||
+          (!active &&
+            drag?.from.index === index &&
+            drag.from.child === undefined)
+            ? { opacity: 0 }
+            : offset
+        }
+      >
+        <LinkTile
+          link={target && merging ? merging : item}
+          radius={data.iconRadius ?? 50}
+          managing={managing && !target}
+          openInNewTab={data.linkOpenStyle}
+          onPress={(e) => press(e, from, item)}
+          onManage={() => setManaging(true)}
+          onEdit={() =>
+            isFolder(item) ? setFolder(index) : setPanel(child ?? index)
+          }
+          onDelete={() => remove(index, child)}
+        />
+      </div>
+    );
+  }
+
   function renderPage(n: number, side = 0) {
     const active = side === 0;
-    const first = n * capacity;
-    const items = active ? current : links.slice(first, first + capacity);
+    const first = starts[n] ?? links.length;
+    const items = active ? current : links.slice(first, starts[n + 1]);
+    const sliding = drag?.previous !== undefined;
+    const direction = page > (drag?.previous ?? page) ? 1 : -1;
     return (
       <div
         key={n}
-        className="Links-page"
+        className={
+          "Links-page" +
+          (sliding ? (active ? " is-entering" : " is-leaving") : "")
+        }
         aria-hidden={!active || undefined}
         ref={(el) => {
           if (el) el.inert = !active;
         }}
-        style={active ? undefined : { left: side * 100 + "%" }}
+        style={
+          {
+            ...(active || sliding ? {} : { left: side * 100 + "%" }),
+            "--travel": direction * 100 + "%",
+          } as React.CSSProperties
+        }
       >
-        <div className="Links-grid">
-          {items.map((link, i) => {
-            const index = first + i;
-            return (
-              <div
-                key={index + ":" + link.url}
-                className={[
-                  "Links-cell",
-                  dragOver === index && "is-target",
-                  active && added !== undefined && index >= added && "is-new",
-                ]
-                  .filter(Boolean)
-                  .join(" ")}
-                onDragStart={(event) => {
-                  dragged.current = index;
-                  event.dataTransfer.effectAllowed = "move";
-                  event.dataTransfer.setData("text/plain", link.url);
-                }}
-                onDragOver={(event) => {
-                  if (dragged.current === undefined) return;
-                  event.preventDefault();
-                  setDragOver(index);
-                }}
-                onDrop={(event) => {
-                  event.preventDefault();
-                  move(index);
-                }}
-                onDragEnd={() => {
-                  dragged.current = undefined;
-                  setDragOver(undefined);
-                }}
-              >
-                <LinkTile
-                  link={link}
-                  radius={data.iconRadius ?? 50}
-                  managing={managing}
-                  openInNewTab={data.linkOpenStyle}
-                  onManage={() => setManaging(true)}
-                  onEdit={() => setPanel(index)}
-                  onDelete={() => remove(index)}
-                />
-              </div>
-            );
-          })}
+        <div className="Links-grid" data-start={first}>
+          {items.map((item, i) =>
+            renderTile(item, { index: first + i }, i, grid.columns, active),
+          )}
+          {active && drag && !items.length && (
+            <span className="Links-dropSlot" aria-hidden="true">
+              <Icon name="plus" />
+            </span>
+          )}
           {!links.length && (
             <button
               type="button"
@@ -258,6 +390,7 @@ const Links: FC<Props> = ({ data = defaultData, setData }) => {
         className={[
           "Links",
           managing && "Links--manage",
+          drag && "Links--sorting",
           data.hideNames && "Links--noNames",
         ]
           .filter(Boolean)
@@ -270,7 +403,8 @@ const Links: FC<Props> = ({ data = defaultData, setData }) => {
           <div className="Links-window">
             <div className="Links-track" ref={track}>
               {renderPage(page)}
-              {neighbor && renderPage(neighbor.page, neighbor.side)}
+              {!drag && neighbor && renderPage(neighbor.page, neighbor.side)}
+              {drag?.previous !== undefined && renderPage(drag.previous, 1)}
             </div>
           </div>
         </div>
@@ -302,13 +436,7 @@ const Links: FC<Props> = ({ data = defaultData, setData }) => {
                   title={n + 1 + " / " + pages}
                   aria-current={n === page ? "page" : undefined}
                   onClick={() => go(n)}
-                  onDragOver={(e) => {
-                    if (dragged.current !== undefined) e.preventDefault();
-                  }}
-                  onDrop={(e) => {
-                    e.preventDefault();
-                    move(Math.min(links.length - 1, n * capacity));
-                  }}
+                  data-page={n}
                 />
               ))}
               {pages > 7 && (
@@ -339,7 +467,64 @@ const Links: FC<Props> = ({ data = defaultData, setData }) => {
           )}
         </div>
       </div>
-      {!settings &&
+      {drag &&
+        createPortal(
+          <>
+            {!!drag.edge && (
+              <div
+                style={{ width: edgeWidth(grid) }}
+                className={"Links-edge " + (drag.edge === 1 ? "right" : "left")}
+                aria-hidden="true"
+              >
+                <Icon
+                  name={drag.edge === 1 ? "chevron-right" : "chevron-left"}
+                />
+              </div>
+            )}
+            <div
+              ref={ghost}
+              className={
+                "Links-ghost" +
+                (merging && drag.tray === undefined ? " is-merging" : "")
+              }
+              aria-hidden="true"
+              style={{ fontSize: drag.size, transform: position(drag) }}
+            >
+              <ShortcutIcon item={drag.item} radius={data.iconRadius ?? 50} />
+              {!data.hideNames && (
+                <span
+                  className="Links-ghostLabel"
+                  style={{ fontSize: grid.font }}
+                >
+                  {shortcutName(drag.item)}
+                </span>
+              )}
+            </div>
+          </>,
+          document.body,
+        )}
+      {displayFolder && openIndex !== undefined && panel === null && (
+        <ShortcutFolder
+          tray={tray}
+          folder={displayFolder}
+          style={style}
+          preview={!!drag}
+          hideNames={data.hideNames}
+          managing={managing}
+          onClose={() => setFolder(undefined)}
+          onManage={() => setManaging(!managing)}
+          onRename={(name) =>
+            setData(replaceRoot(data, openIndex, [{ ...displayFolder, name }]))
+          }
+          onUngroup={() => remove(openIndex)}
+          renderChild={(item, child, cols) =>
+            renderTile(item, { index: openIndex, child }, child, cols)
+          }
+        />
+      )}
+      {!drag &&
+        folder === undefined &&
+        !settings &&
         !errors &&
         panel === null &&
         createPortal(
@@ -359,10 +544,20 @@ const Links: FC<Props> = ({ data = defaultData, setData }) => {
         <LinkDrawer
           panel={panel}
           setPanel={setPanel}
-          data={data}
-          setData={setData}
+          data={opened ? { ...data, links: opened.children } : data}
+          setData={(next) => {
+            if (opened && folder !== undefined) {
+              setData(
+                replaceRoot(data, folder, [
+                  { ...opened, children: next.links as Link[] },
+                ]),
+              );
+            } else setData(next);
+          }}
           onAdd={append}
-          onDelete={remove}
+          onDelete={(index) =>
+            folder !== undefined ? remove(folder, index) : remove(index)
+          }
           onClose={() => setPanel(null)}
         />
       )}

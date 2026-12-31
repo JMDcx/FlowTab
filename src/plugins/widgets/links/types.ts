@@ -24,8 +24,14 @@ export type Link = {
   url: string;
 };
 
+// Existing links stay valid as-is, including in older JSON backups.
+export type Folder = { name: string; children: Link[] };
+export type Shortcut = Link | Folder;
+
 export type Data = {
-  links: Link[];
+  links: Shortcut[];
+  // Absolute starts of user-created pages. Responsive page breaks are transient.
+  pageBreaks?: number[];
   linkOpenStyle: boolean;
   columns?: number;
   rows?: number;

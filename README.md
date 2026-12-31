@@ -34,8 +34,6 @@ Chrome uses your browser's default search engine. The Edge build offers a search
 
 ## Screenshots
 
-![Eight sites grouped in a folder named Workspace](docs/screenshots/06-folders.png)
-
 | Built-in sites | Clock styles |
 | --- | --- |
 | ![Find AI tools and add them to the grid](docs/screenshots/02-sites.png) | ![Preview five clock styles in Settings](docs/screenshots/03-clocks.png) |
